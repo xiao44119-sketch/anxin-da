@@ -101,7 +101,8 @@ export function createOtpChallenge({ email, code, secret, nowMs = Date.now() }) 
 export function verifyOtpChallenge({ email, code, challenge, exp, secret, nowMs = Date.now() }) {
   const normalized = normalizeEmail(email);
   if (!normalized) return { ok: false, reason: "invalid_email" };
-  if (typeof code !== "string" || !/^\d{6}$/.test(code.trim())) {
+  const cleanCode = typeof code === "string" ? code.replace(/\s+/g, "") : "";
+  if (!/^\d{6}$/.test(cleanCode)) {
     return { ok: false, reason: "invalid_code_format" };
   }
   if (typeof challenge !== "string" || !challenge.includes(".")) {
@@ -124,7 +125,7 @@ export function verifyOtpChallenge({ email, code, challenge, exp, secret, nowMs 
     return { ok: false, reason: "invalid_challenge" };
   }
   const [nonce, sig] = parts;
-  const payload = `otp:v1:${normalized}:${code.trim()}:${expNum}:${nonce}`;
+  const payload = `otp:v1:${normalized}:${cleanCode}:${expNum}:${nonce}`;
   const expectedSig = hmacSign(secret, payload);
   if (!safeEqual(sig, expectedSig)) {
     return { ok: false, reason: "mismatch" };

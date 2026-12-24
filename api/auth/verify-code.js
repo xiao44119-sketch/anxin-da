@@ -6,6 +6,7 @@ import {
   getAuthSecret,
   issueAdultSessionToken,
   jsonResponse,
+  maskEmail,
   normalizeEmail,
   recordVerifyFailure,
   verifyOtpChallenge,
@@ -69,12 +70,13 @@ export async function handleVerifyCode(request, deps = {}) {
 
   if (!result.ok) {
     recordVerifyFailure({ key: attemptKey, nowMs });
+    console.warn(`[auth/verify-code] rejected reason=${result.reason} email=${maskEmail(email)}`);
     const msgMap = {
       expired: "验证码已过期（超过 10 分钟），请重新获取。",
       invalid_code_format: "请输入完整的 6 位数字验证码。",
       invalid_challenge: "验证凭据无效，请重新获取验证码。",
       invalid_expiry: "验证凭据已失效，请重新获取验证码。",
-      mismatch: "验证码不正确，请核对邮件后重试。",
+      mismatch: "验证码不匹配：请确认所填邮箱与收到这封邮件的邮箱完全一致，且输入最新收到的 6 位数字。",
     };
     return jsonResponse({ ok: false, error: msgMap[result.reason] || "验证失败，请重试。" }, 401);
   }

@@ -156,11 +156,11 @@ test("full email OTP lifecycle: send -> cooldown -> verify guards -> unlock -> s
   );
   assert.equal(expiredRes.status, 401);
 
-  // 7. Verify succeeds with exact code + confirmedAdult
+  // 7. Verify succeeds with exact code (even with copied spaces) + confirmedAdult
   const okRes = await handleVerifyCode(
     makeJsonReq("https://anxin.finnlink.xyz/api/auth/verify-code", {
       email: "useradult@qq.com",
-      code: "482913",
+      code: " 482 913 ",
       confirmedAdult: true,
       challenge: sendData.challenge,
       exp: sendData.exp,
