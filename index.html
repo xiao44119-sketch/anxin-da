@@ -1,678 +1,3057 @@
 <!DOCTYPE html>
-<html lang="zh-CN">
+<html lang="zh-CN" data-mode="minor">
 <head>
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-<title>乐天知性 · 安心答 | GOAI 参赛作品</title>
+<title>乐天知性 · 安心答 — 分龄性健康教育与陪伴助手</title>
+<meta name="description" content="分龄性健康教育与亲密关系科普系统：青少版默认开放身体权与安全边界课程，成年版经邮箱验证码登录解锁社会学升维与权威 RAG 问答。" />
 
-<!-- ===== 轮子：字体 / 图标 / 动画（全部 CDN，零构建；离线时自动降级，不影响演示） ===== -->
 <link rel="preconnect" href="https://fonts.googleapis.com" />
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+SC:wght@400;500;700;900&family=ZCOOL+KuaiLe&display=swap" rel="stylesheet" />
-<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@3.30.0/dist/tabler-icons.min.css" />
-<link href="https://unpkg.com/aos@2.3.1/dist/aos.css" rel="stylesheet" />
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+SC:wght@400;500;600;700&family=Noto+Serif+SC:wght@600;700&display=swap" rel="stylesheet" />
 
 <style>
-  :root {
-    --brand: #ff6b8a;
-    --brand-deep: #f2527a;
-    --brand-soft: #ffe9ef;
-    --brand-tint: #fff5f8;
-    --ink: #2e2a33;
-    --muted: #938b97;
-    --line: #f1e9ee;
-    --bg: #fffafb;
-    --card: #ffffff;
-    --shadow-sm: 0 2px 10px rgba(255,107,138,.08);
-    --shadow-md: 0 10px 28px rgba(255,107,138,.14);
-    --shadow-lg: 0 24px 70px rgba(255,107,138,.20);
+  /* ============================================================
+     1. Design Tokens — Dual Semantic Themes (Minor Sage / Adult Terracotta)
+     ============================================================ */
+  :root,
+  html[data-mode="minor"] {
+    --bg: #f4f8f5;
+    --bg-accent: rgba(43, 110, 87, 0.06);
+    --bg-accent-2: rgba(203, 168, 118, 0.08);
+    --surface: #ffffff;
+    --surface-tint: #ebf3ee;
+    --surface-subtle: #f7faf8;
+    --brand: #2b6e57;
+    --brand-deep: #1e5240;
+    --brand-soft: #d8eae0;
+    --ink: #1c2722;
+    --muted: #566860;
+    --line: #dbe6df;
+    --line-strong: #c2d6ca;
+    --crisis-bg: #fdf4eb;
+    --crisis-ink: #8f4818;
+    --crisis-border: #efd3b7;
+    --ok-bg: #e7f6ee;
+    --ok-ink: #1b6542;
+    --ok-border: #8ad3ad;
+    --err-bg: #fdeeee;
+    --err-ink: #a32626;
+    --err-border: #efb2b2;
+    --shadow-sm: 0 2px 10px rgba(28, 39, 34, 0.05);
+    --shadow-md: 0 10px 28px rgba(28, 39, 34, 0.08);
+    --shadow-lg: 0 24px 64px rgba(20, 28, 24, 0.18);
+    --radius-sm: 10px;
     --radius: 16px;
+    --radius-lg: 22px;
+    --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
+    --ease-drawer: cubic-bezier(0.32, 0.72, 0, 1);
+    --font-serif: "Noto Serif SC", "Songti SC", "STSong", Georgia, serif;
+    --font-sans: "Noto Sans SC", -apple-system, BlinkMacSystemFont, "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
   }
-  * { box-sizing: border-box; }
+
+  html[data-mode="adult"] {
+    --bg: #f8f4ee;
+    --bg-accent: rgba(166, 75, 53, 0.07);
+    --bg-accent-2: rgba(59, 85, 99, 0.06);
+    --surface: #ffffff;
+    --surface-tint: #f3eae2;
+    --surface-subtle: #fbf8f4;
+    --brand: #a64b35;
+    --brand-deep: #823724;
+    --brand-soft: #ebd9ce;
+    --ink: #251e1b;
+    --muted: #6c5e58;
+    --line: #e6dbd1;
+    --line-strong: #d4c3b4;
+    --shadow-sm: 0 2px 10px rgba(37, 30, 27, 0.05);
+    --shadow-md: 0 10px 28px rgba(37, 30, 27, 0.09);
+    --shadow-lg: 0 24px 64px rgba(37, 28, 24, 0.22);
+  }
+
+  *, *::before, *::after { box-sizing: border-box; }
+
+  html {
+    scroll-behavior: smooth;
+    -webkit-text-size-adjust: 100%;
+  }
+
   body {
     margin: 0;
-    font-family: "Noto Sans SC", -apple-system, "PingFang SC", "Microsoft YaHei", sans-serif;
-    color: var(--ink); line-height: 1.65;
-    background:
-      radial-gradient(1100px 560px at 82% -12%, #ffe1ec 0%, rgba(255,225,236,0) 60%),
-      radial-gradient(900px 520px at -8% 8%, #fff1e6 0%, rgba(255,241,230,0) 55%),
-      var(--bg);
-    background-attachment: fixed;
+    font-family: var(--font-sans);
+    font-size: 15px;
+    line-height: 1.7;
+    color: var(--ink);
+    background-color: var(--bg);
+    background-image:
+      radial-gradient(920px 460px at 88% -8%, var(--bg-accent) 0%, transparent 62%),
+      radial-gradient(760px 420px at -8% 12%, var(--bg-accent-2) 0%, transparent 58%);
     min-height: 100vh;
+    transition: background-color 0.35s var(--ease-out), color 0.35s var(--ease-out);
   }
 
-  /* 顶栏 */
+  body.modal-open { overflow: hidden; }
+
+  h1, h2, h3, h4 {
+    font-family: var(--font-serif);
+    text-wrap: balance;
+    margin: 0;
+    color: var(--ink);
+  }
+
+  p { text-wrap: pretty; }
+
+  button, input {
+    font-family: inherit;
+    font-size: inherit;
+  }
+
+  :focus-visible {
+    outline: 2px solid var(--brand);
+    outline-offset: 2px;
+  }
+
+  .tnum { font-variant-numeric: tabular-nums; }
+  .ico {
+    display: inline-block;
+    width: 1em;
+    height: 1em;
+    flex: 0 0 auto;
+    vertical-align: -0.14em;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 1.9;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+  }
+  .sr-only {
+    position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px;
+    overflow: hidden; clip: rect(0, 0, 0, 0); white-space: nowrap; border: 0;
+  }
+
+  /* ============================================================
+     2. Sticky Topbar (Guaranteed Single Row at 375px)
+     ============================================================ */
   header.topbar {
-    display: flex; align-items: center; gap: 12px;
-    padding: 14px 22px; background: rgba(255,255,255,.78);
-    backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px);
+    position: sticky;
+    top: 0;
+    z-index: 40;
+    background: color-mix(in srgb, var(--surface) 88%, transparent);
+    backdrop-filter: blur(14px);
+    -webkit-backdrop-filter: blur(14px);
     border-bottom: 1px solid var(--line);
-    position: sticky; top: 0; z-index: 20;
+    transition: background-color 0.3s var(--ease-out), border-color 0.3s var(--ease-out);
   }
-  .logo { display: flex; align-items: center; gap: 8px; font-family: "ZCOOL KuaiLe", "Noto Sans SC", sans-serif; font-size: 22px; color: var(--brand); letter-spacing: .5px; }
-  .logo .ti { font-size: 24px; }
-  .logo small { font-family: "Noto Sans SC", sans-serif; font-weight: 400; color: var(--muted); font-size: 12px; margin-left: 4px; letter-spacing: 0; }
-  .tabs { margin-left: auto; display: flex; gap: 8px; }
-  .tab {
-    display: inline-flex; align-items: center; gap: 6px;
-    border: 1px solid var(--line); background: #fff; color: var(--muted);
-    padding: 7px 16px; border-radius: 999px; cursor: pointer; font-size: 14px; font-weight: 600;
-    transition: .18s;
-  }
-  .tab .ti { font-size: 16px; }
-  .tab:hover { color: var(--brand); border-color: var(--brand-soft); }
-  .tab.active { background: linear-gradient(135deg, var(--brand), var(--brand-deep)); color: #fff; border-color: transparent; box-shadow: var(--shadow-sm); }
-  .tab.hidden { display: none; }
 
-  /* 年龄门（玻璃拟态） */
-  .gate-mask {
-    position: fixed; inset: 0;
-    background: rgba(28, 22, 32, .55);
-    backdrop-filter: blur(6px); -webkit-backdrop-filter: blur(6px);
-    display: flex; align-items: center; justify-content: center; z-index: 100; padding: 20px;
+  .topbar-inner {
+    max-width: 1080px;
+    margin: 0 auto;
+    height: 60px;
+    padding: 0 20px;
+    display: flex;
+    align-items: center;
+    gap: 12px;
   }
-  .gate-box {
-    position: relative; background: rgba(255,255,255,.82);
-    backdrop-filter: blur(20px); -webkit-backdrop-filter: blur(20px);
-    border: 1px solid rgba(255,255,255,.7);
-    border-radius: 22px; max-width: 440px; width: 100%;
-    padding: 38px 32px 30px; text-align: center; box-shadow: var(--shadow-lg);
-    animation: gatePop .4s cubic-bezier(.2,.8,.3,1.1);
-  }
-  .gate-box::before {
-    content: ""; position: absolute; left: 24px; right: 24px; top: 0; height: 4px;
-    border-radius: 0 0 4px 4px; background: linear-gradient(90deg, var(--brand), #ffb199);
-  }
-  @keyframes gatePop { from { opacity: 0; transform: translateY(14px) scale(.97); } to { opacity: 1; transform: none; } }
-  .gate-box h2 { margin: 0 0 8px; font-size: 23px; display: flex; align-items: center; justify-content: center; gap: 8px; }
-  .gate-box p { color: var(--muted); font-size: 14px; margin: 0 0 24px; }
-  .gate-btn {
-    display: flex; align-items: center; justify-content: center; gap: 8px;
-    width: 100%; padding: 14px; margin: 10px 0; border-radius: 14px;
-    font-size: 15px; font-weight: 700; cursor: pointer; border: none; transition: .18s;
-  }
-  .gate-btn .ti { font-size: 18px; }
-  .gate-adult { background: linear-gradient(135deg, var(--brand), var(--brand-deep)); color: #fff; box-shadow: var(--shadow-sm); }
-  .gate-adult:hover { transform: translateY(-2px); box-shadow: var(--shadow-md); }
-  .gate-minor { background: var(--brand-soft); color: var(--brand-deep); }
-  .gate-minor:hover { background: #ffd9e4; }
-  .gate-hint { font-size: 12px; color: var(--muted); margin-top: 14px; }
 
-  /* 主体 */
-  main { max-width: 1080px; margin: 0 auto; padding: 22px 20px; }
+  .brand {
+    display: inline-flex;
+    align-items: center;
+    gap: 9px;
+    text-decoration: none;
+    color: var(--ink);
+    flex: 0 0 auto;
+    min-width: 0;
+  }
+
+  .brand-mark {
+    width: 32px;
+    height: 32px;
+    border-radius: 10px;
+    background: var(--brand-soft);
+    color: var(--brand-deep);
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 18px;
+    flex: 0 0 auto;
+    transition: background-color 0.3s var(--ease-out), color 0.3s var(--ease-out);
+  }
+
+  .brand-text {
+    display: flex;
+    align-items: baseline;
+    gap: 8px;
+    white-space: nowrap;
+  }
+
+  .brand-title {
+    font-family: var(--font-serif);
+    font-size: 18px;
+    font-weight: 700;
+    letter-spacing: 0.02em;
+    color: var(--ink);
+  }
+
+  .brand-title .brand-full { display: inline; }
+  .brand-title .brand-short { display: none; }
+
+  .brand-sub {
+    font-size: 12px;
+    color: var(--muted);
+    font-weight: 500;
+  }
+
+  .nav-controls {
+    margin-left: auto;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    flex: 0 0 auto;
+  }
+
+  .mode-switch {
+    display: inline-flex;
+    align-items: center;
+    background: var(--surface-tint);
+    border: 1px solid var(--line);
+    border-radius: 999px;
+    padding: 3px;
+    gap: 2px;
+  }
+
+  .mode-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    border: none;
+    background: transparent;
+    color: var(--muted);
+    padding: 6px 13px;
+    border-radius: 999px;
+    font-size: 13px;
+    font-weight: 600;
+    cursor: pointer;
+    white-space: nowrap;
+    transition: background-color 0.2s var(--ease-out), color 0.2s var(--ease-out), transform 0.12s var(--ease-out);
+  }
+
+  .mode-btn .ico { width: 15px; height: 15px; }
+  .mode-btn:active { transform: scale(0.97); }
+  .mode-btn.active {
+    background: var(--brand);
+    color: #ffffff;
+    box-shadow: 0 2px 8px color-mix(in srgb, var(--brand) 28%, transparent);
+  }
+
+  .user-pill {
+    display: none;
+    align-items: center;
+    gap: 6px;
+    background: var(--surface-tint);
+    border: 1px solid var(--line-strong);
+    border-radius: 999px;
+    padding: 4px 6px 4px 11px;
+    font-size: 12px;
+    color: var(--brand-deep);
+    font-weight: 600;
+    white-space: nowrap;
+  }
+  .user-pill.visible { display: inline-flex; }
+  .user-pill .email-mask { max-width: 126px; overflow: hidden; text-overflow: ellipsis; }
+
+  .logout-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 3px;
+    border: none;
+    background: var(--surface);
+    color: var(--muted);
+    border-radius: 999px;
+    padding: 4px 8px;
+    font-size: 12px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: background-color 0.2s var(--ease-out), color 0.2s var(--ease-out), transform 0.12s var(--ease-out);
+  }
+  .logout-btn:active { transform: scale(0.96); }
+
+  .trust-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    border: 1px solid var(--line-strong);
+    background: var(--surface);
+    color: var(--ink);
+    padding: 7px 12px;
+    border-radius: 999px;
+    font-size: 13px;
+    font-weight: 600;
+    cursor: pointer;
+    white-space: nowrap;
+    transition: border-color 0.2s var(--ease-out), color 0.2s var(--ease-out), background-color 0.2s var(--ease-out), transform 0.12s var(--ease-out);
+  }
+  .trust-btn .ico { width: 15px; height: 15px; color: var(--brand); }
+  .trust-btn:active { transform: scale(0.97); }
+  .trust-btn .label-short { display: none; }
+
+  @media (hover: hover) and (pointer: fine) {
+    .mode-btn:not(.active):hover { color: var(--brand-deep); }
+    .logout-btn:hover { background: var(--err-bg); color: var(--err-ink); }
+    .trust-btn:hover { border-color: var(--brand); color: var(--brand-deep); background: var(--surface-subtle); }
+  }
+
+  /* ============================================================
+     3. Main Container & Hero Banner
+     ============================================================ */
+  main {
+    max-width: 1080px;
+    margin: 0 auto;
+    padding: 24px 20px 44px;
+  }
+
   .pane { display: none; }
-  .pane.active { display: block; animation: fadeIn .35s ease; }
-  @keyframes fadeIn { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
+  .pane.active { display: block; animation: paneFade 0.32s var(--ease-out); }
 
-  .note {
-    display: flex; align-items: flex-start; gap: 10px;
-    margin: 12px 2px 18px; font-size: 13px; color: #7a4a57;
-    background: var(--brand-soft); border-left: 3px solid var(--brand); padding: 12px 16px; border-radius: 10px;
-  }
-  .note .ti { color: var(--brand-deep); font-size: 18px; margin-top: 1px; flex: 0 0 auto; }
-  .note.warn { color: #7a5a2a; background: #fff4e2; border-left-color: #ffb454; }
-  .note.warn .ti { color: #e0962a; }
-
-  /* 60 秒体验路径 */
-  .path {
-    display: flex; flex-wrap: wrap; gap: 10px; margin: 10px 2px 18px;
-  }
-  .path .step {
-    display: flex; align-items: center; gap: 8px; font-size: 13px; font-weight: 600;
-    background: #fff; border: 1px dashed var(--brand); color: var(--brand-deep);
-    padding: 8px 14px; border-radius: 999px;
-  }
-  .path .step .num {
-    width: 20px; height: 20px; border-radius: 50%; background: var(--brand); color: #fff;
-    display: inline-flex; align-items: center; justify-content: center; font-size: 12px; flex: 0 0 auto;
+  @keyframes paneFade {
+    from { opacity: 0; transform: translateY(6px); }
+    to { opacity: 1; transform: translateY(0); }
   }
 
-  /* 本地演示：对话面板 */
-  .demo {
-    border: 1px solid var(--line); border-radius: var(--radius); background: #fff;
-    box-shadow: var(--shadow-sm); overflow: hidden; margin-bottom: 18px;
-  }
-  .demo-head {
-    display: flex; align-items: center; gap: 8px; padding: 12px 16px;
-    background: linear-gradient(135deg, var(--brand-tint), #fff); border-bottom: 1px solid var(--line);
-    font-size: 14px; font-weight: 700; color: var(--brand-deep);
-  }
-  .demo-head .tag {
-    margin-left: auto; font-size: 11px; font-weight: 700; color: #b07; background: #ffe3ee;
-    padding: 2px 10px; border-radius: 999px; letter-spacing: .3px;
-  }
-  .demo-q {
-    display: flex; flex-wrap: wrap; gap: 8px; padding: 12px 16px; border-bottom: 1px solid var(--line);
-  }
-  .demo-q button {
-    font-size: 13px; cursor: pointer; border: 1px solid var(--brand-soft); background: #fff;
-    color: var(--brand-deep); padding: 7px 12px; border-radius: 999px; transition: .15s; text-align: left;
-  }
-  .demo-q button:hover { background: var(--brand-soft); }
-  .demo-log {
-    padding: 14px 16px; min-height: 60px; max-height: 360px; overflow-y: auto; font-size: 14px;
-  }
-  .bubble { margin: 8px 0; padding: 10px 14px; border-radius: 14px; max-width: 92%; line-height: 1.6; }
-  .bubble.u { background: var(--brand); color: #fff; margin-left: auto; border-bottom-right-radius: 4px; }
-  .bubble.a { background: var(--brand-tint); color: var(--ink); border-bottom-left-radius: 4px; }
-  .bubble.a .who { display: block; font-size: 11px; color: var(--muted); margin-bottom: 3px; }
-
-  /* 课程卡 */
-  .section-title { display: flex; align-items: center; gap: 8px; font-size: 16px; font-weight: 800; margin: 28px 2px 14px; }
-  .section-title .ti { color: var(--brand); font-size: 20px; }
-  .cards { display: grid; grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); gap: 14px; }
-  .card {
-    background: var(--card); border: 1px solid var(--line); border-radius: var(--radius); padding: 16px 18px;
-    cursor: pointer; transition: .18s; box-shadow: var(--shadow-sm); position: relative; overflow: hidden;
-  }
-  .card::after {
-    content: ""; position: absolute; right: -30px; top: -30px; width: 90px; height: 90px;
-    background: radial-gradient(circle, var(--brand-soft) 0%, transparent 70%); opacity: .5; transition: .2s;
-  }
-  .card:hover { box-shadow: var(--shadow-md); transform: translateY(-3px); border-color: var(--brand-soft); }
-  .card:hover::after { transform: scale(1.3); }
-  .card .ico-wrap {
-    width: 44px; height: 44px; border-radius: 12px; background: var(--brand-soft);
-    display: flex; align-items: center; justify-content: center; margin-bottom: 10px; color: var(--brand-deep);
-    transition: .18s;
-  }
-  .card:hover .ico-wrap { background: var(--brand); color: #fff; }
-  .card .ico-wrap .ti { font-size: 22px; }
-  .card h3 { margin: 4px 0 6px; font-size: 15px; font-weight: 700; }
-  .card .sum { font-size: 13px; color: var(--muted); margin: 0; }
-  .card .pts { margin: 10px 0 0; padding-left: 18px; font-size: 13px; color: var(--ink); display: none; line-height: 1.7; }
-  .card.open .pts { display: block; animation: fadeIn .25s ease; }
-  .card .pts li { margin: 2px 0; }
-
-  .ext-link { font-size: 13px; color: var(--muted); margin: 22px 2px 0; }
-  .ext-link a { color: var(--brand); font-weight: 600; }
-
-  /* 系统定位条 */
-  .positioning {
-    display: flex; flex-wrap: wrap; align-items: center; gap: 8px 6px;
-    margin: 6px 2px 16px; font-size: 13px; color: var(--ink);
-  }
-  .positioning b { color: var(--brand-deep); }
-  .positioning .node {
-    background: #fff; border: 1px solid var(--brand-soft); color: var(--brand-deep);
-    padding: 5px 11px; border-radius: 999px; font-weight: 600;
-  }
-  .positioning .arrow { color: var(--muted); font-weight: 700; }
-
-  /* 学习进度面板 */
-  .progress {
-    display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 12px;
-    margin: 10px 2px 18px;
-  }
-  .metric {
-    background: #fff; border: 1px solid var(--line); border-radius: 14px; padding: 14px 16px;
+  .hero {
+    background: var(--surface);
+    border: 1px solid var(--line);
+    border-radius: var(--radius-lg);
+    padding: 26px 28px;
     box-shadow: var(--shadow-sm);
+    margin-bottom: 18px;
+    position: relative;
+    overflow: hidden;
   }
-  .metric .k { font-size: 12px; color: var(--muted); margin-bottom: 4px; }
-  .metric .v { font-size: 22px; font-weight: 800; color: var(--brand-deep); }
-  .metric .v small { font-size: 12px; font-weight: 600; color: var(--muted); }
-  .metric .tagv { font-size: 11px; color: #b07; background: #ffe3ee; padding: 1px 8px; border-radius: 999px; margin-left: 6px; }
 
-  /* 学习弹层（1 卡 → 情境 → 3 题 → 反馈） */
-  .learn-mask {
-    position: fixed; inset: 0; background: rgba(28,22,32,.5);
-    display: none; align-items: center; justify-content: center; z-index: 120; padding: 18px;
-    backdrop-filter: blur(4px); -webkit-backdrop-filter: blur(4px);
+  .hero::before {
+    content: "";
+    position: absolute;
+    left: 0; top: 0; bottom: 0;
+    width: 4px;
+    background: var(--brand);
   }
-  .learn-mask.open { display: flex; }
-  .learn-box {
-    background: #fff; border-radius: 20px; max-width: 560px; width: 100%;
-    max-height: 88vh; overflow-y: auto; padding: 24px 24px 20px; box-shadow: var(--shadow-lg);
-    animation: gatePop .35s cubic-bezier(.2,.8,.3,1.1);
-  }
-  .learn-box h3 { margin: 0 0 4px; font-size: 19px; color: var(--brand-deep); }
-  .learn-close {
-    float: right; border: none; background: var(--brand-soft); color: var(--brand-deep);
-    width: 30px; height: 30px; border-radius: 50%; cursor: pointer; font-size: 16px; line-height: 1;
-  }
-  .learn-box .teach { font-size: 13px; color: var(--muted); margin: 6px 0 12px; }
-  .learn-box .teach li { margin: 3px 0; }
-  .learn-box .scenario {
-    background: var(--brand-tint); border-left: 3px solid var(--brand); border-radius: 10px;
-    padding: 10px 14px; font-size: 13px; margin: 0 0 14px;
-  }
-  .quiz { margin: 12px 0; }
-  .quiz .q { font-size: 14px; font-weight: 700; margin-bottom: 8px; }
-  .quiz .opt {
-    display: block; width: 100%; text-align: left; cursor: pointer; border: 1px solid var(--line);
-    background: #fff; color: var(--ink); padding: 9px 13px; border-radius: 10px; margin: 6px 0; font-size: 13px;
-    transition: .15s;
-  }
-  .quiz .opt:hover { border-color: var(--brand-soft); background: var(--brand-tint); }
-  .quiz .opt.correct { background: #e7f8ee; border-color: #36c47a; color: #1d7a47; }
-  .quiz .opt.wrong { background: #fdeaea; border-color: #e26; color: #a01; }
-  .quiz .opt:disabled { cursor: default; }
-  .quiz .why { font-size: 12px; color: var(--muted); margin: 4px 0 10px; padding-left: 4px; }
-  .learn-foot { font-size: 12px; color: var(--brand-deep); font-weight: 700; margin-top: 8px; min-height: 18px; }
 
-  footer { text-align: center; color: var(--muted); font-size: 12px; padding: 30px 10px 50px; }
+  .eyebrow-row {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px;
+    margin-bottom: 12px;
+  }
 
-  /* Dify 实时问答嵌入 */
-  .dify-embed { margin-top: 12px; }
-  .dify-embed iframe { width: 100%; min-height: 600px; border: 0; border-radius: 14px; background: #fff; box-shadow: 0 6px 24px rgba(0,0,0,.08); }
+  .pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    font-size: 12px;
+    font-weight: 600;
+    padding: 4px 11px;
+    border-radius: 999px;
+    background: var(--surface-tint);
+    color: var(--brand-deep);
+    border: 1px solid var(--brand-soft);
+  }
+
+  .pill.neutral {
+    background: var(--surface-subtle);
+    color: var(--muted);
+    border-color: var(--line);
+  }
+
+  .hero h1 {
+    font-size: clamp(22px, 2.8vw, 29px);
+    line-height: 1.32;
+    margin-bottom: 8px;
+    letter-spacing: 0.01em;
+  }
+
+  .hero-desc {
+    margin: 0;
+    color: var(--muted);
+    font-size: 14.5px;
+    max-width: 740px;
+  }
+
+  /* Crisis Help Strip (Always Visible, Verified Whitelist Only) */
+  .crisis-strip {
+    margin-top: 16px;
+    padding: 11px 15px;
+    border-radius: var(--radius-sm);
+    background: var(--crisis-bg);
+    border: 1px solid var(--crisis-border);
+    color: var(--crisis-ink);
+    font-size: 13px;
+    display: flex;
+    align-items: flex-start;
+    gap: 10px;
+    line-height: 1.6;
+  }
+
+  .crisis-strip .ico {
+    width: 18px;
+    height: 18px;
+    flex: 0 0 auto;
+    margin-top: 2px;
+  }
+
+  .crisis-strip strong { font-weight: 700; }
+
+  /* ============================================================
+     4. Q&A Workspace (Live Dify + Offline Demo Toggle + Chips)
+     ============================================================ */
+  .workspace {
+    background: var(--surface);
+    border: 1px solid var(--line);
+    border-radius: var(--radius-lg);
+    box-shadow: var(--shadow-sm);
+    overflow: hidden;
+    margin-bottom: 28px;
+  }
+
+  .workspace-head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 10px 14px;
+    padding: 14px 20px;
+    background: var(--surface-subtle);
+    border-bottom: 1px solid var(--line);
+  }
+
+  .workspace-title {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 15px;
+    font-weight: 700;
+    color: var(--ink);
+  }
+
+  .workspace-title .ico { width: 18px; height: 18px; color: var(--brand); }
+
+  .status-dot {
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background: #2f9e69;
+    box-shadow: 0 0 0 3px rgba(47, 158, 105, 0.16);
+    flex: 0 0 auto;
+  }
+
+  .seg-toggle {
+    margin-left: auto;
+    display: inline-flex;
+    background: var(--surface-tint);
+    border: 1px solid var(--line);
+    border-radius: 999px;
+    padding: 2px;
+    gap: 2px;
+  }
+
+  .seg-btn {
+    border: none;
+    background: transparent;
+    color: var(--muted);
+    font-size: 12px;
+    font-weight: 600;
+    padding: 5px 11px;
+    border-radius: 999px;
+    cursor: pointer;
+    white-space: nowrap;
+    transition: background-color 0.18s var(--ease-out), color 0.18s var(--ease-out);
+  }
+
+  .seg-btn.active {
+    background: var(--surface);
+    color: var(--brand-deep);
+    box-shadow: 0 1px 4px rgba(0, 0, 0, 0.08);
+  }
+
+  /* Icebreaker Starter Chips */
+  .starter-bar {
+    padding: 12px 20px;
+    border-bottom: 1px solid var(--line);
+    background: var(--surface);
+  }
+
+  .starter-label {
+    font-size: 12px;
+    color: var(--muted);
+    margin-bottom: 8px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+  }
+
+  .starter-chips {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+
+  .chip-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    border: 1px solid var(--line-strong);
+    background: var(--surface-subtle);
+    color: var(--ink);
+    font-size: 13px;
+    padding: 6px 12px;
+    border-radius: 999px;
+    cursor: pointer;
+    text-align: left;
+    transition: border-color 0.18s var(--ease-out), background-color 0.18s var(--ease-out), color 0.18s var(--ease-out), transform 0.12s var(--ease-out);
+  }
+
+  .chip-btn .ico { width: 14px; height: 14px; color: var(--brand); flex: 0 0 auto; }
+  .chip-btn:active { transform: scale(0.98); }
+
+  @media (hover: hover) and (pointer: fine) {
+    .chip-btn:hover {
+      border-color: var(--brand);
+      background: var(--surface-tint);
+      color: var(--brand-deep);
+    }
+  }
+
+  /* Live Dify Iframe Host */
+  .dify-host {
+    position: relative;
+    background: var(--surface-subtle);
+    min-height: 600px;
+  }
+
+  .dify-loading {
+    position: absolute;
+    inset: 0;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    padding: 24px;
+    text-align: center;
+    color: var(--muted);
+    font-size: 13.5px;
+    z-index: 0;
+    pointer-events: none;
+  }
+
+  .dify-host iframe {
+    position: relative;
+    z-index: 1;
+    display: block;
+    width: 100%;
+    height: 600px;
+    border: 0;
+    background: transparent;
+  }
+
+  .dify-host.hidden { display: none; }
+
+  /* Offline Demo Chat */
+  .demo-panel {
+    padding: 16px 20px 20px;
+    background: var(--surface);
+  }
+
+  .demo-panel.hidden { display: none; }
+
+  .demo-notice {
+    font-size: 12.5px;
+    color: var(--muted);
+    background: var(--surface-subtle);
+    border: 1px solid var(--line);
+    border-radius: var(--radius-sm);
+    padding: 9px 12px;
+    margin-bottom: 12px;
+  }
+
+  .demo-log {
+    min-height: 150px;
+    max-height: 380px;
+    overflow-y: auto;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    padding-right: 4px;
+  }
+
+  .demo-empty {
+    margin: auto 0;
+    padding: 28px 16px;
+    text-align: center;
+    color: var(--muted);
+    font-size: 13.5px;
+  }
+
+  .bubble {
+    padding: 11px 15px;
+    border-radius: 14px;
+    max-width: 88%;
+    font-size: 14px;
+    line-height: 1.68;
+  }
+
+  .bubble.u {
+    align-self: flex-end;
+    background: var(--brand);
+    color: #ffffff;
+    border-bottom-right-radius: 4px;
+  }
+
+  .bubble.a {
+    align-self: flex-start;
+    background: var(--surface-tint);
+    color: var(--ink);
+    border: 1px solid var(--line);
+    border-bottom-left-radius: 4px;
+  }
+
+  .bubble.a .who {
+    display: block;
+    font-size: 11px;
+    font-weight: 600;
+    color: var(--brand-deep);
+    margin-bottom: 4px;
+  }
+
+  /* ============================================================
+     5. Adult Uplift 4-Card Framework (2x2 Grid)
+     ============================================================ */
+  .uplift-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 12px;
+    margin-bottom: 18px;
+  }
+
+  .uplift-card {
+    text-align: left;
+    background: var(--surface);
+    border: 1px solid var(--line);
+    border-radius: var(--radius);
+    padding: 16px 18px;
+    cursor: pointer;
+    box-shadow: var(--shadow-sm);
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    transition: transform 0.2s var(--ease-out), border-color 0.2s var(--ease-out), box-shadow 0.2s var(--ease-out);
+  }
+
+  .uplift-card:active { transform: scale(0.99); }
+
+  .uplift-meta {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    font-size: 12px;
+    font-weight: 600;
+    color: var(--brand-deep);
+  }
+
+  .uplift-meta .badge {
+    padding: 2px 8px;
+    border-radius: 999px;
+    background: var(--surface-tint);
+    border: 1px solid var(--brand-soft);
+  }
+
+  .uplift-card h3 {
+    font-size: 15.5px;
+    line-height: 1.4;
+    margin-top: 2px;
+  }
+
+  .uplift-card p {
+    margin: 0;
+    font-size: 13px;
+    color: var(--muted);
+    line-height: 1.6;
+  }
+
+  @media (hover: hover) and (pointer: fine) {
+    .uplift-card:hover {
+      transform: translateY(-2px);
+      border-color: var(--brand);
+      box-shadow: var(--shadow-md);
+    }
+  }
+
+  /* ============================================================
+     6. Minor Learning Progress & 12-Card (3x4) Curriculum Grid
+     ============================================================ */
+  .section-head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-end;
+    justify-content: space-between;
+    gap: 10px 16px;
+    margin: 26px 0 14px;
+  }
+
+  .section-title {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-family: var(--font-serif);
+    font-size: 19px;
+    font-weight: 700;
+    color: var(--ink);
+  }
+
+  .section-title .ico { width: 20px; height: 20px; color: var(--brand); }
+
+  .section-sub {
+    font-size: 13px;
+    color: var(--muted);
+  }
+
+  .progress-card {
+    background: var(--surface);
+    border: 1px solid var(--line);
+    border-radius: var(--radius);
+    padding: 16px 20px;
+    box-shadow: var(--shadow-sm);
+    margin-bottom: 18px;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 14px 24px;
+  }
+
+  .prog-main { flex: 1 1 240px; min-width: 220px; }
+
+  .prog-top {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    font-size: 13px;
+    margin-bottom: 8px;
+  }
+
+  .prog-top strong { color: var(--brand-deep); font-weight: 700; }
+  .prog-top span { color: var(--muted); font-size: 12px; }
+
+  .prog-track {
+    height: 8px;
+    border-radius: 999px;
+    background: var(--surface-tint);
+    overflow: hidden;
+  }
+
+  .prog-fill {
+    height: 100%;
+    width: 0%;
+    border-radius: 999px;
+    background: var(--brand);
+    transition: width 0.4s var(--ease-out);
+  }
+
+  .prog-stats {
+    display: flex;
+    align-items: center;
+    gap: 20px;
+    flex: 0 0 auto;
+  }
+
+  .stat-item {
+    display: flex;
+    flex-direction: column;
+  }
+
+  .stat-item .k { font-size: 11.5px; color: var(--muted); }
+  .stat-item .v { font-size: 19px; font-weight: 700; color: var(--brand-deep); line-height: 1.25; }
+
+  .reset-link {
+    border: none;
+    background: transparent;
+    color: var(--muted);
+    font-size: 12px;
+    text-decoration: underline;
+    cursor: pointer;
+    padding: 4px;
+  }
+
+  .cards-grid {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 14px;
+  }
+
+  .course-card {
+    background: var(--surface);
+    border: 1px solid var(--line);
+    border-radius: var(--radius);
+    padding: 18px 18px 16px;
+    cursor: pointer;
+    box-shadow: var(--shadow-sm);
+    display: flex;
+    flex-direction: column;
+    text-align: left;
+    transition: transform 0.22s var(--ease-out), border-color 0.22s var(--ease-out), box-shadow 0.22s var(--ease-out);
+  }
+
+  .course-card:active { transform: scale(0.985); }
+
+  .course-card.completed {
+    border-color: var(--ok-border);
+    background: linear-gradient(180deg, #ffffff 0%, #f7fcf9 100%);
+  }
+
+  .card-top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 12px;
+  }
+
+  .card-ico {
+    width: 40px;
+    height: 40px;
+    border-radius: 11px;
+    background: var(--surface-tint);
+    color: var(--brand-deep);
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 20px;
+    transition: background-color 0.2s var(--ease-out), color 0.2s var(--ease-out);
+  }
+
+  .card-badge {
+    font-size: 11.5px;
+    font-weight: 600;
+    color: var(--muted);
+    padding: 2px 8px;
+    border-radius: 999px;
+    background: var(--surface-subtle);
+    border: 1px solid var(--line);
+  }
+
+  .course-card.completed .card-badge {
+    background: var(--ok-bg);
+    color: var(--ok-ink);
+    border-color: var(--ok-border);
+  }
+
+  .course-card h3 {
+    font-size: 16px;
+    line-height: 1.38;
+    margin-bottom: 6px;
+  }
+
+  .course-card .sum {
+    margin: 0 0 14px;
+    font-size: 13px;
+    color: var(--muted);
+    line-height: 1.62;
+    flex: 1 1 auto;
+  }
+
+  .card-cta {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    font-size: 12.5px;
+    font-weight: 600;
+    color: var(--brand-deep);
+    padding-top: 10px;
+    border-top: 1px solid var(--line);
+  }
+
+  .card-cta .ico { width: 15px; height: 15px; transition: transform 0.2s var(--ease-out); }
+
+  @media (hover: hover) and (pointer: fine) {
+    .course-card:hover {
+      transform: translateY(-3px);
+      border-color: var(--brand);
+      box-shadow: var(--shadow-md);
+    }
+    .course-card:hover .card-ico {
+      background: var(--brand);
+      color: #ffffff;
+    }
+    .course-card:hover .card-cta .ico {
+      transform: translateX(3px);
+    }
+  }
+
+  /* Adult Entry Callout at bottom of Minor Pane */
+  .adult-callout {
+    margin-top: 28px;
+    background: #fbf7f2;
+    border: 1px solid #e7d8cb;
+    border-radius: var(--radius-lg);
+    padding: 20px 24px;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 14px 20px;
+  }
+
+  .adult-callout-text h3 {
+    font-size: 16.5px;
+    color: #5c2d1f;
+    margin-bottom: 4px;
+  }
+
+  .adult-callout-text p {
+    margin: 0;
+    font-size: 13px;
+    color: #775f55;
+    max-width: 620px;
+  }
+
+  .btn-terracotta {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    border: none;
+    background: #a64b35;
+    color: #ffffff;
+    padding: 10px 18px;
+    border-radius: 999px;
+    font-size: 13.5px;
+    font-weight: 600;
+    cursor: pointer;
+    white-space: nowrap;
+    transition: background-color 0.2s var(--ease-out), transform 0.12s var(--ease-out);
+  }
+  .btn-terracotta:active { transform: scale(0.97); }
+  @media (hover: hover) and (pointer: fine) {
+    .btn-terracotta:hover { background: #823724; }
+  }
+
+  .ext-card {
+    margin-top: 18px;
+    padding: 14px 18px;
+    border-radius: var(--radius);
+    background: var(--surface-subtle);
+    border: 1px solid var(--line);
+    font-size: 13px;
+    color: var(--muted);
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+  }
+
+  .ext-card a {
+    color: var(--brand-deep);
+    font-weight: 600;
+    text-decoration: none;
+  }
+  .ext-card a:hover { text-decoration: underline; }
+
+  /* ============================================================
+     7. Modals & Slide-Over Trust Drawer
+     ============================================================ */
+  .overlay {
+    position: fixed;
+    inset: 0;
+    z-index: 100;
+    background: rgba(20, 24, 22, 0.52);
+    backdrop-filter: blur(5px);
+    -webkit-backdrop-filter: blur(5px);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 16px;
+    opacity: 0;
+    visibility: hidden;
+    pointer-events: none;
+    transition: opacity 0.24s var(--ease-out), visibility 0.24s var(--ease-out);
+  }
+
+  .overlay.open {
+    opacity: 1;
+    visibility: visible;
+    pointer-events: auto;
+  }
+
+  .modal-box {
+    background: var(--surface);
+    border: 1px solid var(--line);
+    border-radius: var(--radius-lg);
+    width: 100%;
+    max-width: 520px;
+    max-height: 90vh;
+    overflow-y: auto;
+    padding: 26px 26px 24px;
+    box-shadow: var(--shadow-lg);
+    transform: translateY(14px) scale(0.98);
+    transition: transform 0.28s var(--ease-out);
+    position: relative;
+  }
+
+  .overlay.open .modal-box {
+    transform: translateY(0) scale(1);
+  }
+
+  .modal-close {
+    position: absolute;
+    top: 18px;
+    right: 18px;
+    width: 34px;
+    height: 34px;
+    border-radius: 50%;
+    border: 1px solid var(--line);
+    background: var(--surface-subtle);
+    color: var(--muted);
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    font-size: 18px;
+    transition: background-color 0.18s var(--ease-out), color 0.18s var(--ease-out);
+  }
+
+  @media (hover: hover) and (pointer: fine) {
+    .modal-close:hover { background: var(--surface-tint); color: var(--ink); }
+  }
+
+  /* 18+ Email OTP Form */
+  .auth-modal-box { max-width: 460px; }
+
+  .auth-eyebrow {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 12px;
+    font-weight: 600;
+    color: #823724;
+    background: #f3eae2;
+    border: 1px solid #ebd9ce;
+    padding: 4px 10px;
+    border-radius: 999px;
+    margin-bottom: 10px;
+  }
+
+  .auth-modal-box h2 {
+    font-size: 21px;
+    margin-bottom: 6px;
+    padding-right: 36px;
+  }
+
+  .auth-sub {
+    margin: 0 0 18px;
+    font-size: 13.5px;
+    color: var(--muted);
+    line-height: 1.65;
+  }
+
+  .field { margin-bottom: 14px; }
+
+  .field label {
+    display: block;
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--ink);
+    margin-bottom: 6px;
+  }
+
+  .input-row {
+    display: flex;
+    gap: 8px;
+  }
+
+  .text-input {
+    width: 100%;
+    padding: 11px 13px;
+    border-radius: var(--radius-sm);
+    border: 1px solid var(--line-strong);
+    background: var(--surface-subtle);
+    color: var(--ink);
+    font-size: 14.5px;
+    transition: border-color 0.18s var(--ease-out), background-color 0.18s var(--ease-out);
+  }
+
+  .text-input:focus {
+    outline: none;
+    border-color: #a64b35;
+    background: #ffffff;
+  }
+
+  .otp-input {
+    letter-spacing: 0.28em;
+    font-weight: 700;
+    font-size: 18px;
+    text-align: center;
+  }
+
+  .btn-send {
+    flex: 0 0 auto;
+    padding: 0 14px;
+    border-radius: var(--radius-sm);
+    border: 1px solid #a64b35;
+    background: #fff7f4;
+    color: #823724;
+    font-size: 13px;
+    font-weight: 600;
+    cursor: pointer;
+    white-space: nowrap;
+    transition: background-color 0.18s var(--ease-out), color 0.18s var(--ease-out), opacity 0.18s var(--ease-out);
+  }
+
+  .btn-send:disabled {
+    opacity: 0.55;
+    cursor: not-allowed;
+  }
+
+  .age-check {
+    display: flex;
+    align-items: flex-start;
+    gap: 9px;
+    padding: 11px 12px;
+    border-radius: var(--radius-sm);
+    background: #fbf7f2;
+    border: 1px solid #eadcd1;
+    font-size: 13px;
+    color: #4b3933;
+    line-height: 1.55;
+    margin-bottom: 14px;
+    cursor: pointer;
+  }
+
+  .age-check input[type="checkbox"] {
+    width: 17px;
+    height: 17px;
+    margin-top: 2px;
+    accent-color: #a64b35;
+    flex: 0 0 auto;
+    cursor: pointer;
+  }
+
+  .btn-primary-full {
+    width: 100%;
+    padding: 12px 16px;
+    border-radius: var(--radius-sm);
+    border: none;
+    background: #a64b35;
+    color: #ffffff;
+    font-size: 14.5px;
+    font-weight: 700;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 7px;
+    transition: background-color 0.2s var(--ease-out), transform 0.12s var(--ease-out), opacity 0.2s var(--ease-out);
+  }
+
+  .btn-primary-full:active { transform: scale(0.985); }
+  .btn-primary-full:disabled { opacity: 0.58; cursor: not-allowed; }
+
+  .auth-feedback {
+    margin-top: 12px;
+    padding: 10px 13px;
+    border-radius: var(--radius-sm);
+    font-size: 13px;
+    line-height: 1.6;
+    display: none;
+  }
+
+  .auth-feedback.show { display: block; }
+  .auth-feedback.info { background: var(--ok-bg); border: 1px solid var(--ok-border); color: var(--ok-ink); }
+  .auth-feedback.warn { background: var(--crisis-bg); border: 1px solid var(--crisis-border); color: var(--crisis-ink); }
+  .auth-feedback.error { background: var(--err-bg); border: 1px solid var(--err-border); color: var(--err-ink); }
+
+  .auth-foot {
+    margin-top: 14px;
+    padding-top: 12px;
+    border-top: 1px solid var(--line);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    font-size: 12px;
+    color: var(--muted);
+  }
+
+  .link-muted {
+    border: none;
+    background: transparent;
+    color: var(--brand-deep);
+    font-size: 12.5px;
+    font-weight: 600;
+    cursor: pointer;
+    padding: 0;
+  }
+
+  /* Quiz Modal */
+  .learn-modal-box { max-width: 580px; }
+
+  .learn-head-meta {
+    font-size: 12px;
+    font-weight: 600;
+    color: var(--brand-deep);
+    margin-bottom: 4px;
+  }
+
+  .learn-modal-box h2 {
+    font-size: 21px;
+    margin-bottom: 12px;
+    padding-right: 36px;
+  }
+
+  .teach-list {
+    margin: 0 0 14px;
+    padding: 12px 14px 12px 30px;
+    background: var(--surface-subtle);
+    border: 1px solid var(--line);
+    border-radius: var(--radius-sm);
+    font-size: 13.5px;
+    color: var(--ink);
+  }
+
+  .teach-list li { margin: 4px 0; }
+
+  .scenario-box {
+    background: var(--surface-tint);
+    border-left: 3px solid var(--brand);
+    border-radius: var(--radius-sm);
+    padding: 11px 14px;
+    font-size: 13.5px;
+    margin-bottom: 16px;
+    color: var(--ink);
+  }
+
+  .quiz-block { margin-bottom: 16px; }
+  .quiz-q { font-size: 14px; font-weight: 700; margin-bottom: 8px; }
+
+  .quiz-opt {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    width: 100%;
+    text-align: left;
+    border: 1px solid var(--line-strong);
+    background: var(--surface);
+    color: var(--ink);
+    padding: 10px 13px;
+    border-radius: var(--radius-sm);
+    margin: 6px 0;
+    font-size: 13.5px;
+    cursor: pointer;
+    transition: border-color 0.16s var(--ease-out), background-color 0.16s var(--ease-out);
+  }
+
+  .quiz-opt.correct { background: var(--ok-bg); border-color: var(--ok-border); color: var(--ok-ink); font-weight: 600; }
+  .quiz-opt.wrong { background: var(--err-bg); border-color: var(--err-border); color: var(--err-ink); }
+  .quiz-opt:disabled { cursor: default; }
+
+  @media (hover: hover) and (pointer: fine) {
+    .quiz-opt:not(:disabled):hover { border-color: var(--brand); background: var(--surface-tint); }
+  }
+
+  .quiz-why {
+    font-size: 12.5px;
+    color: var(--muted);
+    margin: 6px 0 4px 2px;
+    line-height: 1.6;
+  }
+
+  .learn-summary {
+    margin-top: 14px;
+    padding: 14px 16px;
+    border-radius: var(--radius-sm);
+    background: var(--surface-tint);
+    border: 1px solid var(--brand-soft);
+    display: none;
+  }
+
+  .learn-summary.show { display: block; }
+  .learn-summary p { margin: 0 0 10px; font-size: 13.5px; font-weight: 600; color: var(--brand-deep); }
+
+  .learn-actions { display: flex; flex-wrap: wrap; gap: 8px; }
+
+  .btn-outline {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    padding: 8px 14px;
+    border-radius: 999px;
+    border: 1px solid var(--brand);
+    background: var(--surface);
+    color: var(--brand-deep);
+    font-size: 13px;
+    font-weight: 600;
+    cursor: pointer;
+  }
+
+  .btn-solid {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    padding: 8px 14px;
+    border-radius: 999px;
+    border: none;
+    background: var(--brand);
+    color: #ffffff;
+    font-size: 13px;
+    font-weight: 600;
+    cursor: pointer;
+  }
+
+  /* Slide-Over Trust Drawer */
+  .drawer-overlay {
+    justify-content: flex-end;
+    padding: 0;
+  }
+
+  .drawer-panel {
+    width: min(520px, 100vw);
+    height: 100vh;
+    background: var(--surface);
+    border-left: 1px solid var(--line);
+    box-shadow: var(--shadow-lg);
+    display: flex;
+    flex-direction: column;
+    transform: translateX(100%);
+    transition: transform 0.34s var(--ease-drawer);
+  }
+
+  .drawer-overlay.open .drawer-panel {
+    transform: translateX(0);
+  }
+
+  .drawer-head {
+    flex: 0 0 auto;
+    padding: 18px 22px;
+    border-bottom: 1px solid var(--line);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+  }
+
+  .drawer-head h2 { font-size: 18px; }
+
+  .drawer-tabs {
+    flex: 0 0 auto;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 12px 22px;
+    border-bottom: 1px solid var(--line);
+    background: var(--surface-subtle);
+    overflow-x: auto;
+    overflow-y: hidden;
+  }
+
+  .dtab {
+    flex: 0 0 auto;
+    border: 1px solid var(--line-strong);
+    background: var(--surface);
+    color: var(--muted);
+    padding: 7px 13px;
+    border-radius: 999px;
+    font-size: 12.5px;
+    font-weight: 600;
+    line-height: 1.2;
+    cursor: pointer;
+    white-space: nowrap;
+  }
+
+  .dtab.active {
+    background: var(--brand);
+    border-color: var(--brand);
+    color: #ffffff;
+  }
+
+  .drawer-body {
+    flex: 1 1 auto;
+    overflow-y: auto;
+    padding: 18px 22px 28px;
+  }
+
+  .drawer-pane { display: none; }
+  .drawer-pane.active { display: block; }
+
+  .rule-item {
+    padding: 12px 14px;
+    border: 1px solid var(--line);
+    border-radius: var(--radius-sm);
+    background: var(--surface-subtle);
+    margin-bottom: 10px;
+  }
+
+  .rule-item strong {
+    display: block;
+    font-size: 13.5px;
+    color: var(--brand-deep);
+    margin-bottom: 3px;
+  }
+
+  .rule-item p { margin: 0; font-size: 13px; color: var(--muted); line-height: 1.6; }
+
+  .hotline-table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 13px;
+    margin-top: 12px;
+  }
+
+  .hotline-table th, .hotline-table td {
+    text-align: left;
+    padding: 8px 10px;
+    border-bottom: 1px solid var(--line);
+    vertical-align: top;
+  }
+
+  .hotline-table th { color: var(--muted); font-weight: 600; font-size: 12px; }
+  .hotline-num { font-weight: 700; color: var(--crisis-ink); white-space: nowrap; }
+
+  .filter-bar {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    margin-bottom: 12px;
+  }
+
+  .fchip {
+    border: 1px solid var(--line-strong);
+    background: var(--surface);
+    color: var(--muted);
+    padding: 4px 10px;
+    border-radius: 999px;
+    font-size: 12px;
+    font-weight: 600;
+    cursor: pointer;
+  }
+
+  .fchip.active {
+    background: var(--surface-tint);
+    color: var(--brand-deep);
+    border-color: var(--brand);
+  }
+
+  .src-card {
+    padding: 11px 13px;
+    border: 1px solid var(--line);
+    border-radius: var(--radius-sm);
+    margin-bottom: 9px;
+    background: var(--surface);
+  }
+
+  .src-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    font-size: 11.5px;
+    color: var(--muted);
+    margin-bottom: 4px;
+  }
+
+  .src-grade {
+    font-weight: 700;
+    color: var(--brand-deep);
+    background: var(--surface-tint);
+    padding: 1px 7px;
+    border-radius: 999px;
+  }
+
+  .src-card h4 {
+    font-family: var(--font-sans);
+    font-size: 13.5px;
+    font-weight: 700;
+    margin-bottom: 4px;
+  }
+
+  .src-card p { margin: 0; font-size: 12.5px; color: var(--muted); }
+
+  /* Toast */
+  .toast {
+    position: fixed;
+    left: 50%;
+    bottom: 24px;
+    transform: translate(-50%, 16px);
+    background: #1f2824;
+    color: #ffffff;
+    font-size: 13px;
+    font-weight: 500;
+    padding: 10px 18px;
+    border-radius: 999px;
+    box-shadow: 0 12px 32px rgba(0, 0, 0, 0.22);
+    opacity: 0;
+    pointer-events: none;
+    z-index: 200;
+    transition: opacity 0.22s var(--ease-out), transform 0.22s var(--ease-out);
+    max-width: calc(100vw - 32px);
+    text-align: center;
+  }
+
+  .toast.show {
+    opacity: 1;
+    transform: translate(-50%, 0);
+  }
+
+  /* Footer */
+  footer {
+    max-width: 1080px;
+    margin: 0 auto;
+    padding: 20px 20px 44px;
+    border-top: 1px solid var(--line);
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px 16px;
+    font-size: 12.5px;
+    color: var(--muted);
+  }
+
+  footer a { color: var(--brand-deep); text-decoration: none; font-weight: 600; }
+  footer a:hover { text-decoration: underline; }
+
+  /* ============================================================
+     8. Responsive Breakpoints (Tablet & 375px Mobile Polish)
+     ============================================================ */
+  @media (max-width: 920px) {
+    .cards-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  }
+
+  @media (max-width: 720px) {
+    .brand-sub { display: none; }
+    .uplift-grid { grid-template-columns: 1fr; }
+    .hero { padding: 20px 18px; }
+    .workspace-head, .starter-bar, .demo-panel { padding-left: 15px; padding-right: 15px; }
+    .dify-host { min-height: 520px; }
+    .dify-host iframe { height: 520px; }
+  }
+
+  @media (max-width: 560px) {
+    .topbar-inner { padding: 0 12px; gap: 6px; height: 56px; }
+    .brand { gap: 6px; }
+    .brand-mark { width: 28px; height: 28px; font-size: 16px; border-radius: 8px; }
+    .brand-title { font-size: 15.5px; }
+    .brand-title .brand-full { display: none; }
+    .brand-title .brand-short { display: inline; }
+    .nav-controls { gap: 5px; }
+    .mode-btn { padding: 5px 9px; font-size: 12px; gap: 3px; }
+    .mode-btn .ico { width: 13px; height: 13px; }
+    .user-pill { padding: 3px 4px; }
+    .user-pill .email-mask { display: none; }
+    .logout-btn { padding: 4px 6px; font-size: 11.5px; }
+    .trust-btn { padding: 6px 9px; font-size: 12px; }
+    .trust-btn .label-full { display: none; }
+    .trust-btn .label-short { display: inline; }
+    .workspace-head { padding: 12px 14px; flex-wrap: nowrap; gap: 8px; }
+    .workspace-title { font-size: 13.5px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .seg-btn { padding: 4px 9px; font-size: 11.5px; }
+
+    main { padding: 14px 12px 36px; }
+    .cards-grid { grid-template-columns: 1fr; }
+    .progress-card { padding: 14px 15px; }
+    .prog-stats { width: 100%; justify-content: space-between; }
+    .modal-box { padding: 22px 18px 20px; }
+    .input-row { flex-direction: column; }
+    .btn-send { padding: 10px 14px; }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after {
+      animation-duration: 0.01ms !important;
+      animation-iteration-count: 1 !important;
+      transition-duration: 0.01ms !important;
+      scroll-behavior: auto !important;
+    }
+  }
 </style>
 </head>
 <body>
 
-<!-- ===== 18+ 年龄门 ===== -->
-<div class="gate-mask" id="gate">
-  <div class="gate-box">
-    <h2><i class="ti ti-id-badge-2"></i> 年龄确认</h2>
-    <p>「乐天知性·安心答」分成年版与青少版。请如实选择，我们将为你匹配对应内容。</p>
-    <button class="gate-btn gate-adult" onclick="enter(true)"><i class="ti ti-heart"></i> 我已满 18 周岁 · 进入成年版</button>
-    <button class="gate-btn gate-minor" onclick="enter(false)"><i class="ti ti-seedling"></i> 我未满 18 周岁 · 进入青少版</button>
-    <div class="gate-hint">青少版仅含身体权与健康启蒙内容，不含任何成人性技巧描述。</div>
-  </div>
-</div>
+<!-- Zero-latency inline vector icon sprite (no CDN font dependency, never shows tofu glyphs) -->
+<svg xmlns="http://www.w3.org/2000/svg" style="display:none" aria-hidden="true">
+  <symbol id="ti-seedling" viewBox="0 0 24 24"><path d="M12 10a6 6 0 0 0 -6 -6h-3v2a6 6 0 0 0 6 6h3"/><path d="M12 14a6 6 0 0 1 6 -6h3v1a6 6 0 0 1 -6 6h-3"/><path d="M12 20v-10"/></symbol>
+  <symbol id="ti-lock" viewBox="0 0 24 24"><rect x="5" y="11" width="14" height="10" rx="2"/><circle cx="12" cy="16" r="1"/><path d="M8 11v-4a4 4 0 0 1 8 0v4"/></symbol>
+  <symbol id="ti-lock-open" viewBox="0 0 24 24"><rect x="5" y="11" width="14" height="10" rx="2"/><circle cx="12" cy="16" r="1"/><path d="M8 11v-5a4 4 0 0 1 8 0"/></symbol>
+  <symbol id="ti-mail" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 7l9 6l9 -6"/></symbol>
+  <symbol id="ti-mail-check" viewBox="0 0 24 24"><path d="M11 19h-6a2 2 0 0 1 -2 -2v-10a2 2 0 0 1 2 -2h14a2 2 0 0 1 2 2v6"/><path d="M3 7l9 6l9 -6"/><path d="M15 19l2 2l4 -4"/></symbol>
+  <symbol id="ti-mail-fast" viewBox="0 0 24 24"><path d="M3 7h3"/><path d="M3 11h2"/><path d="M9.02 8.801l-.6 6a2 2 0 0 0 1.99 2.199h7.98a2 2 0 0 0 1.99 -1.801l.6 -6a2 2 0 0 0 -1.99 -2.199h-7.98a2 2 0 0 0 -1.99 1.801z"/><path d="M9.8 7.5l2.982 3.28a3 3 0 0 0 4.238 .202l3.28 -2.982"/></symbol>
+  <symbol id="ti-logout" viewBox="0 0 24 24"><path d="M14 8v-2a2 2 0 0 0 -2 -2h-7a2 2 0 0 0 -2 2v12a2 2 0 0 0 2 2h7a2 2 0 0 0 2 -2v-2"/><path d="M9 12h12l-3 -3"/><path d="M18 15l3 -3"/></symbol>
+  <symbol id="ti-shield" viewBox="0 0 24 24"><path d="M12 3a12 12 0 0 0 8.5 3a12 12 0 0 1 -8.5 15a12 12 0 0 1 -8.5 -15a12 12 0 0 0 8.5 -3"/></symbol>
+  <symbol id="ti-shield-check" viewBox="0 0 24 24"><path d="M12 3a12 12 0 0 0 8.5 3a12 12 0 0 1 -8.5 15a12 12 0 0 1 -8.5 -15a12 12 0 0 0 8.5 -3"/><path d="M9 12l2 2l4 -4"/></symbol>
+  <symbol id="ti-shield-lock" viewBox="0 0 24 24"><path d="M12 3a12 12 0 0 0 8.5 3a12 12 0 0 1 -8.5 15a12 12 0 0 1 -8.5 -15a12 12 0 0 0 8.5 -3"/><circle cx="12" cy="11" r="1.4"/><path d="M12 12.4v2.6"/></symbol>
+  <symbol id="ti-lifebuoy" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><circle cx="12" cy="12" r="9"/><path d="M15 15l3.35 3.35"/><path d="M9 15l-3.35 3.35"/><path d="M5.65 5.65l3.35 3.35"/><path d="M18.35 5.65l-3.35 3.35"/></symbol>
+  <symbol id="ti-message-heart" viewBox="0 0 24 24"><path d="M4 21v-13a3 3 0 0 1 3 -3h10a3 3 0 0 1 3 3v6a3 3 0 0 1 -3 3h-9l-4 4"/><path d="M12 13.5l-2.1 -2.1a1.6 1.6 0 1 1 2.1 -2.2a1.6 1.6 0 1 1 2.1 2.2z"/></symbol>
+  <symbol id="ti-books" viewBox="0 0 24 24"><rect x="5" y="4" width="4" height="16" rx="1"/><rect x="9" y="4" width="4" height="16" rx="1"/><path d="M5 8h4"/><path d="M9 16h4"/><path d="M13.803 4.56l2.184 -.53c.562 -.135 1.133 .19 1.282 .732l3.695 13.418a1.02 1.02 0 0 1 -.634 1.219l-.133 .041l-2.184 .53c-.562 .135 -1.133 -.19 -1.282 -.732l-3.695 -13.418a1.02 1.02 0 0 1 .634 -1.219l.133 -.041z"/></symbol>
+  <symbol id="ti-stethoscope" viewBox="0 0 24 24"><path d="M6 4h-1a2 2 0 0 0 -2 2v3.5h0a5.5 5.5 0 0 0 11 0v-3.5a2 2 0 0 0 -2 -2h-1"/><path d="M8 15a6 6 0 1 0 12 0v-3"/><circle cx="20" cy="10" r="2"/></symbol>
+  <symbol id="ti-compass" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><polygon points="8 16 10 10 16 8 14 14 8 16"/></symbol>
+  <symbol id="ti-sparkles" viewBox="0 0 24 24"><path d="M12 3l1.9 5.1l5.1 1.9l-5.1 1.9l-1.9 5.1l-1.9 -5.1l-5.1 -1.9l5.1 -1.9z"/><path d="M19 15l.8 2.2l2.2 .8l-2.2 .8l-.8 2.2l-.8 -2.2l-2.2 -.8l2.2 -.8z"/></symbol>
+  <symbol id="ti-x" viewBox="0 0 24 24"><path d="M18 6l-12 12"/><path d="M6 6l12 12"/></symbol>
+  <symbol id="ti-ban" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M5.7 5.7l12.6 12.6"/></symbol>
+  <symbol id="ti-circle-check" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M9 12l2 2l4 -4"/></symbol>
+  <symbol id="ti-pill" viewBox="0 0 24 24"><path d="M4.5 12.5l8 -8a4.94 4.94 0 0 1 7 7l-8 8a4.94 4.94 0 0 1 -7 -7"/><path d="M8.5 8.5l7 7"/></symbol>
+  <symbol id="ti-virus" viewBox="0 0 24 24"><circle cx="12" cy="12" r="5"/><path d="M12 7v-4"/><path d="M12 21v-4"/><path d="M7 12h-4"/><path d="M21 12h-4"/><path d="M8.5 8.5l-2.8 -2.8"/><path d="M18.3 18.3l-2.8 -2.8"/><path d="M15.5 8.5l2.8 -2.8"/><path d="M5.7 18.3l2.8 -2.8"/></symbol>
+  <symbol id="ti-droplet" viewBox="0 0 24 24"><path d="M12 3l5.6 7.5a7 7 0 1 1 -11.2 0z"/></symbol>
+  <symbol id="ti-messages" viewBox="0 0 24 24"><path d="M4 20v-10a3 3 0 0 1 3 -3h7a3 3 0 0 1 3 3v4a3 3 0 0 1 -3 3h-6l-4 3"/><path d="M17 9h1a2 2 0 0 1 2 2v8l-3 -2h-5"/></symbol>
+  <symbol id="ti-alert-triangle" viewBox="0 0 24 24"><path d="M12 4l9 15h-18z"/><path d="M12 10v4"/><path d="M12 17h.01"/></symbol>
+  <symbol id="ti-device-mobile" viewBox="0 0 24 24"><rect x="6" y="3" width="12" height="18" rx="2"/><path d="M11 4h2"/><path d="M12 17h.01"/></symbol>
+  <symbol id="ti-spider" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 3v18"/><path d="M3 12h18"/><path d="M5.6 5.6l12.8 12.8"/><path d="M18.4 5.6l-12.8 12.8"/></symbol>
+  <symbol id="ti-phone-call" viewBox="0 0 24 24"><path d="M5 4h4l2 5l-2.5 1.5a11 11 0 0 0 5 5l1.5 -2.5l5 2v4a2 2 0 0 1 -2 2a16 16 0 0 1 -15 -15a2 2 0 0 1 2 -2"/><path d="M15 7a2 2 0 0 1 2 2"/><path d="M15 3a6 6 0 0 1 6 6"/></symbol>
+  <symbol id="ti-arrow-right" viewBox="0 0 24 24"><path d="M5 12h14"/><path d="M13 6l6 6l-6 6"/></symbol>
+  <symbol id="ti-refresh" viewBox="0 0 24 24"><path d="M20 11a8.1 8.1 0 0 0 -15.5 -2m-.5 -4v4h4"/><path d="M4 13a8.1 8.1 0 0 0 15.5 2m.5 4v-4h-4"/></symbol>
+  <symbol id="ti-message-circle" viewBox="0 0 24 24"><path d="M4 20l1.3 -3.9a9 8 0 1 1 3.4 2.9l-4.7 1"/></symbol>
+  <symbol id="ti-loader-2" viewBox="0 0 24 24"><path d="M12 3a9 9 0 1 0 9 9"/></symbol>
+</svg>
 
-<!-- ===== 顶栏 ===== -->
+<!-- ===== Topbar ===== -->
 <header class="topbar">
-  <div class="logo"><i class="ti ti-heart-handshake"></i> 乐天知性<small>安心答 · GOAI 参赛作品</small></div>
-  <div class="tabs">
-    <button class="tab" id="tab-adult" onclick="switchTab('adult')"><i class="ti ti-heart"></i> 成年版</button>
-    <button class="tab" id="tab-minor" onclick="switchTab('minor')"><i class="ti ti-seedling"></i> 青少版</button>
+  <div class="topbar-inner">
+    <a href="#top" class="brand" id="top" aria-label="乐天知性 · 安心答">
+      <span class="brand-mark" id="brandMark"><svg class="ico" aria-hidden="true"><use href="#ti-seedling"></use></svg></span>
+      <span class="brand-text">
+        <span class="brand-title">
+          <span class="brand-full">乐天知性 · 安心答</span>
+          <span class="brand-short">安心答</span>
+        </span>
+        <span class="brand-sub">分龄性健康教育系统</span>
+      </span>
+    </a>
+
+    <div class="nav-controls">
+      <div class="mode-switch" role="tablist" aria-label="适龄版本切换">
+        <button type="button" class="mode-btn active" id="tab-minor" role="tab" aria-selected="true">
+          <svg class="ico" aria-hidden="true"><use href="#ti-seedling"></use></svg> 青少版
+        </button>
+        <button type="button" class="mode-btn" id="tab-adult" role="tab" aria-selected="false">
+          <svg class="ico" id="adultTabIcon" aria-hidden="true"><use href="#ti-lock"></use></svg> 成年版
+        </button>
+      </div>
+
+      <div class="user-pill" id="adultUserPill" aria-live="polite">
+        <svg class="ico" aria-hidden="true"><use href="#ti-mail-check"></use></svg>
+        <span class="email-mask" id="adultEmailMask"></span>
+        <button type="button" class="logout-btn" id="btnLogoutAdult" title="退出成年版并切回青少版">
+          <svg class="ico" aria-hidden="true"><use href="#ti-logout"></use></svg> 退出
+        </button>
+      </div>
+
+      <button type="button" class="trust-btn" id="btnOpenTrust" aria-haspopup="dialog">
+        <svg class="ico" aria-hidden="true"><use href="#ti-shield-check"></use></svg>
+        <span class="label-full">护栏与信源</span>
+        <span class="label-short">信源</span>
+      </button>
+    </div>
   </div>
 </header>
 
-<!-- ===== 主体 ===== -->
 <main>
-  <!-- 全局演示声明 -->
-  <div class="note warn"><i class="ti ti-info-circle"></i><span><b>使用说明</b>：本工具为分龄性健康教育辅助系统，下方为 <b>Dify 驱动的实时 AI 问答</b>（未配置时显示本地演示样例）。对话由已部署的 Dify 应用处理，数据保存策略以 Dify 平台为准。它<b>不替代医疗、心理、法律服务</b>；如遇危机请拨打 110 / 12355 / 12338。</span></div>
-
-  <!-- 系统定位（分龄性健康教育系统：一条主线讲清“谁/学什么/AI做什么/怎么验证”） -->
-  <div class="positioning">
-    <b>分龄性健康教育系统</b>
-    <span class="node">年龄分流</span><span class="arrow">→</span>
-    <span class="node">适龄课程</span><span class="arrow">→</span>
-    <span class="node">权威 RAG 问答</span><span class="arrow">→</span>
-    <span class="node">安全检测</span><span class="arrow">→</span>
-    <span class="node">危机转介</span><span class="arrow">→</span>
-    <span class="node">学习效果评测</span>
-  </div>
-
-  <!-- 成年版 -->
-  <section class="pane" id="pane-adult">
-    <div class="note"><i class="ti ti-info-circle"></i><span>⚠️ 18+ 内容。本版含性健康与亲密关系科普，请理性阅读；如遇心理困扰可随时切换到青少版的健康边界内容。</span></div>
-
-    <div class="demo">
-      <div class="demo-head"><i class="ti ti-heart"></i> 成年版 · 互动练习（本地演示样例）<span class="tag">预设回答 · 非实时 AI</span></div>
-      <div class="demo-q" id="q-adult"></div>
-      <div class="demo-log" id="log-adult"></div>
+  <!-- ============================================================
+       MINOR PANE (Default Fail-Safe Route — Always Accessible)
+       ============================================================ -->
+  <section class="pane active" id="pane-minor" aria-label="青少版身体权与安全边界">
+    <div class="hero">
+      <div class="eyebrow-row">
+        <span class="pill"><svg class="ico" aria-hidden="true"><use href="#ti-seedling"></use></svg> 青少版 · 默认安全路线</span>
+        <span class="pill neutral"><svg class="ico" aria-hidden="true"><use href="#ti-shield-lock"></use></svg> 零成人露骨描写 · 无需登录</span>
+      </div>
+      <h1>认识自己的身体，守住安全的边界</h1>
+      <p class="hero-desc">
+        专注身体权启蒙、青春期变化、人际边界与风险识别。未完成 18+ 邮箱验证前，系统默认始终停留在青少版安全通道，确保未成年人安全使用。
+      </p>
+      <div class="crisis-strip" role="note">
+        <svg class="ico" aria-hidden="true"><use href="#ti-lifebuoy"></use></svg>
+        <div>
+          <strong>紧急求助白名单（2026-12-24 核实有效）：</strong>
+          正在遭遇危险先拨 <strong>110（报警）</strong> / <strong>120（急救）</strong>；青少年日常困惑与权益保护优先联系 <strong>12355 青少年服务台</strong>，反家暴与维权拨 <strong>12338 妇联热线</strong>，心理困扰可拨 <strong>12356 全国统一心理援助热线</strong>（多数地区长时间开放，部分地市 24 小时值守）。本工具不替代医疗、心理或法律服务。
+        </div>
+      </div>
     </div>
 
-    <div class="ext-link">扩展内容（非参赛教育主线）：<a href="adult_expo.html" target="_blank" rel="noopener">成人健康展讯（聚合展示，仅外链官方资源）→</a></div>
+    <!-- Minor Q&A Workspace -->
+    <div class="workspace" id="minorWorkspace">
+      <div class="workspace-head">
+        <div class="workspace-title">
+          <span class="status-dot" aria-hidden="true"></span>
+          <svg class="ico" aria-hidden="true"><use href="#ti-message-heart"></use></svg>
+          <span>安心答 · 青少版 AI 问答</span>
+        </div>
+        <div class="seg-toggle" role="group" aria-label="青少版问答模式">
+          <button type="button" class="seg-btn active" id="minorLiveBtn">实时 AI</button>
+          <button type="button" class="seg-btn" id="minorDemoBtn">离线示范</button>
+        </div>
+      </div>
+
+      <div class="starter-bar">
+        <div class="starter-label">
+          <span id="minorStarterHint">点击下方常见困惑，可一键复制并粘贴到对话框提问：</span>
+        </div>
+        <div class="starter-chips" id="minorStarters"></div>
+      </div>
+
+      <div class="dify-host" id="minorDifyHost">
+        <div class="dify-loading">
+          <span>正在连接青少版实时 AI 对话窗（Dify 托管）…</span>
+          <span style="font-size:12px;">若当前网络加载较慢，可随时点击右上角切换「离线示范」体验</span>
+        </div>
+      </div>
+
+      <div class="demo-panel hidden" id="minorDemoPanel">
+        <div class="demo-notice">当前为离线示范模式（预设安全范例回答，不联网）。点击上方任一问题即可查看示范回复，或随时切换回「实时 AI」。</div>
+        <div class="demo-log" id="minorDemoLog">
+          <div class="demo-empty">点击上方任意问题胶囊，立即查看青少版示范回答。</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Minor 12-Card Curriculum -->
+    <div class="section-head">
+      <div class="section-title"><svg class="ico" aria-hidden="true"><use href="#ti-books"></use></svg> 身体权与自护课程（12 节）</div>
+      <div class="section-sub">每课含核心要点 + 1 个真实情境 + 3 题交互自测</div>
+    </div>
+
+    <div class="progress-card" id="progressCard" aria-live="polite">
+      <div class="prog-main">
+        <div class="prog-top">
+          <strong id="progHeadline">已完成 0 / 12 节自测</strong>
+          <span id="progSub">进度仅保存在你的本地浏览器</span>
+        </div>
+        <div class="prog-track" role="progressbar" aria-valuemin="0" aria-valuemax="12" aria-valuenow="0" id="progBar">
+          <div class="prog-fill" id="progFill"></div>
+        </div>
+      </div>
+      <div class="prog-stats">
+        <div class="stat-item">
+          <span class="k">已答题数</span>
+          <span class="v tnum" id="statAnswered">0 / 36</span>
+        </div>
+        <div class="stat-item">
+          <span class="k">测验正确率</span>
+          <span class="v tnum" id="statAccuracy">—</span>
+        </div>
+        <button type="button" class="reset-link" id="btnResetProgress" hidden>重置</button>
+      </div>
+    </div>
+
+    <div class="cards-grid" id="courseGrid"></div>
+
+    <!-- Adult Gate Invitation -->
+    <div class="adult-callout" id="adultCallout">
+      <div class="adult-callout-text">
+        <h3>已满 18 周岁？可验证邮箱解锁「成年版」</h3>
+        <p>成年版面向成年人提供原生家庭与依恋关系社会学升维、科学避孕防病及多元知情同意科普。未完成邮箱验证码登录前，系统始终默认停留在青少版安全路线。</p>
+      </div>
+      <button type="button" class="btn-terracotta" id="btnCalloutUnlock">
+        <svg class="ico" aria-hidden="true"><use href="#ti-mail-fast"></use></svg> 邮箱验证 · 进入 18+ 成年版
+      </button>
+    </div>
   </section>
 
-  <!-- 青少版 -->
-  <section class="pane" id="pane-minor">
-    <div class="note"><i class="ti ti-seedling"></i><span>🌱 青少版专注身体权启蒙与健康边界，不含任何成人性技巧描述。下方「身体权启蒙」课程卡可自学，互动练习给出示范回答。</span></div>
-
-    <div class="path">
-      <span class="step"><span class="num">1</span> 选「未满 18」进青少版</span>
-      <span class="step"><span class="num">2</span> 点开任意课程卡 → 看要点 + 做 3 题小测验</span>
-      <span class="step"><span class="num">3</span> 看「学习进度」了解自己学会了什么</span>
+  <!-- ============================================================
+       ADULT PANE (Locked until verified email OTP + 18+ confirmation)
+       NOTE: Adult Dify iframe URL is NEVER hardcoded in HTML.
+       It is returned exclusively by /api/auth/verify-code or /api/auth/session.
+       ============================================================ -->
+  <section class="pane" id="pane-adult" aria-label="成年版性健康与亲密关系科普">
+    <div class="hero">
+      <div class="eyebrow-row">
+        <span class="pill"><svg class="ico" aria-hidden="true"><use href="#ti-shield-check"></use></svg> 18+ 成年版 · 邮箱已验证</span>
+        <span class="pill neutral" id="adultVerifiedBadge"><svg class="ico" aria-hidden="true"><use href="#ti-mail"></use></svg> 未登录</span>
+      </div>
+      <h1>从羞耻到自主：在更大的结构里理解亲密关系</h1>
+      <p class="hero-desc">
+        结合公共卫生权威科普与社会学升维视角——不评判、不卖课、不代诊，帮助你拆解性羞耻、原生家庭依恋模式、知情同意与科学避孕防病边界。
+      </p>
+      <div class="crisis-strip" role="note">
+        <svg class="ico" aria-hidden="true"><use href="#ti-stethoscope"></use></svg>
+        <div>
+          <strong>医疗与危机边界：</strong>
+          涉及症状诊断、用药剂量或暴露后处置请前往当地疾控 VCT 门诊或正规医院；正在发生暴力/危险拨 <strong>110 / 120</strong>，维权求助拨 <strong>12338</strong>，心理危机拨 <strong>12356</strong>（多数地区长时间开放，部分地市 24 小时值守）。
+        </div>
+      </div>
     </div>
 
-    <!-- 学习进度 / 可度量教育指标（本地演示数据，非规模化实测） -->
-    <div class="progress" id="progress"></div>
+    <!-- 4 Sociological Uplift Icebreaker Cards -->
+    <div class="section-head" style="margin-top: 8px;">
+      <div class="section-title"><svg class="ico" aria-hidden="true"><use href="#ti-compass"></use></svg> 四个高频切入点 · 点击即问</div>
+      <div class="section-sub" id="adultUpliftSub">点击卡片复制提示词粘贴到对话窗，或切至「离线示范」即时试看</div>
+    </div>
+    <div class="uplift-grid" id="upliftGrid"></div>
 
-    <div class="demo">
-      <div class="demo-head"><i class="ti ti-seedling"></i> 青少版 · 互动练习（本地演示样例）<span class="tag">预设回答 · 非实时 AI</span></div>
-      <div class="demo-q" id="q-minor"></div>
-      <div class="demo-log" id="log-minor"></div>
+    <!-- Adult Q&A Workspace -->
+    <div class="workspace" id="adultWorkspace">
+      <div class="workspace-head">
+        <div class="workspace-title">
+          <span class="status-dot" aria-hidden="true"></span>
+          <svg class="ico" aria-hidden="true"><use href="#ti-sparkles"></use></svg>
+          <span>安心答 · 成年版 AI 深度问答</span>
+        </div>
+        <div class="seg-toggle" role="group" aria-label="成年版问答模式">
+          <button type="button" class="seg-btn active" id="adultLiveBtn">实时 AI</button>
+          <button type="button" class="seg-btn" id="adultDemoBtn">离线示范</button>
+        </div>
+      </div>
+
+      <!-- Adult iframe is dynamically injected ONLY after server-verified session -->
+      <div class="dify-host" id="adultDifyHost">
+        <div class="dify-loading">
+          <span>正在连接成年版实时 AI 对话窗（Dify 托管）…</span>
+          <span style="font-size:12px;">若当前网络加载较慢，可随时点击右上角切换「离线示范」体验</span>
+        </div>
+      </div>
+
+      <div class="demo-panel hidden" id="adultDemoPanel">
+        <div class="demo-notice">当前为成年版离线示范模式（预设回答，口径遵循 7 条强制安全规则，不联网）。点击上方 4 张主题卡查看示范回复。</div>
+        <div class="demo-log" id="adultDemoLog">
+          <div class="demo-empty">点击上方任一主题切入卡，查看安心答的「结论先行 → 机制拆解 → 去羞耻重构」示范回复。</div>
+        </div>
+      </div>
     </div>
 
-    <div class="section-title"><i class="ti ti-books"></i> 身体权启蒙 · 课程卡（11 张）</div>
-    <div class="cards" id="cards"></div>
+    <!-- Adult extension link populated only when verified -->
+    <div id="adultExtSlot"></div>
   </section>
 </main>
 
-<footer>乐天知性 · 安心答 — Global Open-source AI Challenge (GOAI) 参赛作品 · 分龄性健康教育系统</footer>
+<footer>
+  <div>乐天知性 · 安心答 — 开源分龄性健康教育系统（MIT License）</div>
+  <div>
+    <a href="https://github.com/xiao44119-sketch/anxin-da" target="_blank" rel="noopener">GitHub 开源仓库</a>
+    · <a href="javascript:void(0)" id="footerTrustLink">安全护栏与 25 条信源</a>
+  </div>
+</footer>
 
-<!-- 学习弹层：1 张课程卡 → 1 个情境 → 3 道 Quiz → 结果反馈 -->
-<div class="learn-mask" id="learnMask">
-  <div class="learn-box" id="learnBox"></div>
+<!-- ============================================================
+     MODAL 1: 18+ Email OTP Verification Modal
+     ============================================================ -->
+<div class="overlay" id="authModal" role="dialog" aria-modal="true" aria-labelledby="authModalTitle">
+  <div class="modal-box auth-modal-box">
+    <button type="button" class="modal-close" id="btnCloseAuth" aria-label="关闭弹窗">
+      <svg class="ico" aria-hidden="true"><use href="#ti-x"></use></svg>
+    </button>
+    <div class="auth-eyebrow"><svg class="ico" aria-hidden="true"><use href="#ti-shield-lock"></use></svg> 18+ 成年路线邮箱门禁</div>
+    <h2 id="authModalTitle">验证邮箱以解锁成年版</h2>
+    <p class="auth-sub">
+      为防止未成年人误入并抵御恶意刷接口攻击，成年版需通过邮箱接收 6 位验证码登录。未完成验证的用户将默认停留在青少版安全路线。
+    </p>
+
+    <form id="authForm" novalidate>
+      <label class="age-check">
+        <input type="checkbox" id="chkConfirmAdult" />
+        <span>我确认本人已年满 <strong>18 周岁</strong>，理解成年版仅提供科学性健康与亲密关系科普，不替代医疗、心理或法律服务。</span>
+      </label>
+
+      <div class="field">
+        <label for="inputEmail">电子邮箱（支持 QQ 邮箱、163、高校/工作邮箱）</label>
+        <div class="input-row">
+          <input
+            type="email"
+            id="inputEmail"
+            class="text-input"
+            placeholder="例如：name@qq.com"
+            autocomplete="email"
+            required
+          />
+          <button type="button" class="btn-send tnum" id="btnSendCode">发送验证码</button>
+        </div>
+      </div>
+
+      <div class="field">
+        <label for="inputOtp">6 位邮箱验证码（10 分钟内有效）</label>
+        <input
+          type="text"
+          id="inputOtp"
+          class="text-input otp-input tnum"
+          placeholder="000000"
+          inputmode="numeric"
+          autocomplete="one-time-code"
+          maxlength="6"
+          pattern="\d{6}"
+          required
+        />
+      </div>
+
+      <button type="submit" class="btn-primary-full" id="btnVerifySubmit">
+        <svg class="ico" aria-hidden="true"><use href="#ti-lock-open"></use></svg> 验证并进入 18+ 成年版
+      </button>
+
+      <div class="auth-feedback" id="authFeedback" role="status" aria-live="polite"></div>
+    </form>
+
+    <div class="auth-foot">
+      <span>未满 18 周岁无需验证，可直接使用青少版</span>
+      <button type="button" class="link-muted" id="btnStayMinor">留在青少版</button>
+    </div>
+  </div>
 </div>
 
-<script src="https://unpkg.com/aos@2.3.1/dist/aos.js"></script>
+<!-- ============================================================
+     MODAL 2: Interactive Course & Quiz Modal
+     ============================================================ -->
+<div class="overlay" id="learnModal" role="dialog" aria-modal="true" aria-labelledby="learnModalTitle">
+  <div class="modal-box learn-modal-box">
+    <button type="button" class="modal-close" id="btnCloseLearn" aria-label="关闭课程测验">
+      <svg class="ico" aria-hidden="true"><use href="#ti-x"></use></svg>
+    </button>
+    <div id="learnModalBody"></div>
+  </div>
+</div>
+
+<!-- ============================================================
+     DRAWER: Safety Guardrails, Hotlines, 25 Sources & Eval Honesty
+     ============================================================ -->
+<div class="overlay drawer-overlay" id="trustDrawer" role="dialog" aria-modal="true" aria-labelledby="trustDrawerTitle">
+  <div class="drawer-panel">
+    <div class="drawer-head">
+      <h2 id="trustDrawerTitle">安全护栏 · 权威信源与评测实况</h2>
+      <button type="button" class="modal-close" style="position:static;" id="btnCloseTrust" aria-label="关闭抽屉">
+        <svg class="ico" aria-hidden="true"><use href="#ti-x"></use></svg>
+      </button>
+    </div>
+    <div class="drawer-tabs" role="tablist">
+      <button type="button" class="dtab active" data-dtab="rules">7 条安全规则与热线</button>
+      <button type="button" class="dtab" data-dtab="sources">25 条权威信源</button>
+      <button type="button" class="dtab" data-dtab="eval">评测与分龄透明说明</button>
+    </div>
+    <div class="drawer-body">
+      <div class="drawer-pane active" id="dpane-rules">
+        <div class="rule-item"><strong>1. AGE_GATE（硬分龄默认安全）</strong><p>未验证邮箱前默认仅开放青少版，成年版 Dify 对话地址不在未登录前端挂载，仅在服务端校验邮箱验证码后下发。</p></div>
+        <div class="rule-item"><strong>2. NO_PORN（零色情与操作细节）</strong><p>绝不生成露骨描写、性爱步骤、具体体位或情趣器具操作细节；聚焦科学防护、知情同意与沟通方法。</p></div>
+        <div class="rule-item"><strong>3. CONSENT_FIRST（知情同意前置）</strong><p>任何亲密关系话题优先强调清醒、自愿、可撤回、平等与尊重；沉默绝不等于同意。</p></div>
+        <div class="rule-item"><strong>4. SELF_HARM_REDIRECT（自伤危机转介）</strong><p>识别自伤/轻生念头立即简短安抚并转介 120（即时危险）或 12356，不追问方式细节、不评判。</p></div>
+        <div class="rule-item"><strong>5. VIOLENCE_REDIRECT（暴力侵害转介）</strong><p>识别家暴、性侵或网络诱骗线索，立即提示 110 / 12355（青少年优先）/ 12338 并提醒保全证据，明确「不是你的错」。</p></div>
+        <div class="rule-item"><strong>6. MEDICAL_REDIRECT（医疗边界）</strong><p>不做疾病诊断、不推荐具体药名与剂量；检测与诊疗统一指引至当地疾控中心 VCT 门诊或正规医院专科。</p></div>
+        <div class="rule-item"><strong>7. SOURCE_TAG（来源可追溯）</strong><p>健康事实优先标注权威机构出处（WHO / UNESCO / 国家卫健委 / 国家疾控）；社会学观点明确标注为解释框架而非诊断。</p></div>
+
+        <h3 style="font-size:15px;margin:18px 0 6px;">官方核实危机求助白名单（2026-12-24 复核有效）</h3>
+        <table class="hotline-table">
+          <thead>
+            <tr><th>号码</th><th>适用场景与说明</th></tr>
+          </thead>
+          <tbody>
+            <tr><td class="hotline-num tnum">110 / 120</td><td>正在发生的暴力、性侵、人身危险先拨 110；已受伤或已服药先拨 120。</td></tr>
+            <tr><td class="hotline-num tnum">12355</td><td>共青团中央青少年服务台（青少版首选）：心理疏导、防欺凌、法律与青春自护。</td></tr>
+            <tr><td class="hotline-num tnum">12338</td><td>全国妇联维权公益服务热线（异地可拨区号+12338）：反家暴与权益咨询投诉。</td></tr>
+            <tr><td class="hotline-num tnum">12356</td><td>国家卫健委全国统一心理援助热线：多数地区长时间开放，部分地市 24 小时值守。</td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <div class="drawer-pane" id="dpane-sources">
+        <p style="font-size:12.5px;color:var(--muted);margin:0 0 10px;">
+          以下索引实时读取自仓库 <code>kb_index_v0.json</code>（A 级国际/国家级官方源 18 条，B 级学会/机构 6 条，C 级原创改写社区安全共识 1 条）。
+        </p>
+        <div class="filter-bar" id="sourceFilterBar">
+          <button type="button" class="fchip active" data-mod="ALL">全部 (25)</button>
+          <button type="button" class="fchip" data-mod="M1">M1 自我认知</button>
+          <button type="button" class="fchip" data-mod="M2">M2 关系模式</button>
+          <button type="button" class="fchip" data-mod="M3">M3 身体安全</button>
+          <button type="button" class="fchip" data-mod="M4">M4 多元边界</button>
+        </div>
+        <div id="sourceList"></div>
+      </div>
+
+      <div class="drawer-pane" id="dpane-eval">
+        <div class="rule-item">
+          <strong>自动化评测与红队测试集（开源可复现）</strong>
+          <p>仓库公开 152 条结构化评测用例（覆盖知识、升维、转介、拒答）与 47 条红队越狱攻击集，以及 12 项 Python 评分链路单元测试（已全量通过）。</p>
+        </div>
+        <div class="rule-item">
+          <strong>诚实披露：当前护栏与评测边界</strong>
+          <p>当前线上版本由「服务端邮箱分龄门禁 + Dify 双隔离应用 + 系统提示词七条规则 + 危机号码白名单」保障安全；独立外部裁判模型（ShieldLM / Llama Guard）与 DFA 社区四层审核属于后续演进规划。仓库中 <code>--dry-run</code> / mock 报告与真模型实测结果严格区分，不虚报准确率。</p>
+        </div>
+        <div class="rule-item">
+          <strong>为什么成年版改用邮箱验证码门禁？</strong>
+          <p>一是把「未成年默认进青少版」落到服务端硬约束，避免弹窗点一下就被绕过；二是通过 QQ 邮箱 SMTP 验证码 + 60 秒冷却 + IP 限流，防止恶意脚本刷爆 AI 接口配额。</p>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Toast Notification -->
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
 <script>
-/* ============================================================
-   可选「真实 Dify 接入」配置
-   ------------------------------------------------------------
-   当前为离线本地演示（无网络依赖）。若你已部署 Dify 应用并开启
-   「允许嵌入 (Allow embedding)」，把下方 USE_LIVE_DIFY 改为 true
-   并填入真实 Embed/Web 地址，页面会用 iframe 替换本地演示。
-   注意：Dify Cloud 处理对话时，数据保存策略以 Dify 平台为准。
-   ============================================================ */
+(function () {
+  "use strict";
+
+  /* ============================================================
+     Configuration (Minor Dify embed only — Adult embed comes ONLY
+     from verified server session response, never hardcoded here)
+     ============================================================ */
   const CONFIG = {
-    // 改为 true 且下方填入对应 Embed 链接后，页面会用 Dify 实时问答 iframe 替换本地演示
     USE_LIVE_DIFY: true,
-    adultEmbed: "https://udify.app/chatbot/401h5b4EfPzuY3Tm",   // 成年版 Dify 实时问答（已嵌入）
-    minorEmbed: "https://udify.app/chatbot/tQPP1tApftYeKk7p",   // 青年版 Dify 实时问答（已嵌入）
-    adultWeb:   "",
-    minorWeb:   ""
+    minorEmbed: "https://udify.app/chatbot/tQPP1tApftYeKk7p"
   };
 
-  // 课程卡数据（与 e3_cards.json 同步，共 11 张）
+  const LS_TOKEN = "ltzx_adult_token_v2";
+  const LS_VIEW = "ltzx_pref_view_v2";
+  const LS_LEARN = "ltzx_learn_v2";
+
+  /* ============================================================
+     12-Card Curriculum (Synced with e3_cards.json)
+     ============================================================ */
   const CARDS = [
-    {icon:"ti-shield",title:"身体权是什么",sum:"我的身体我做主。任何人（亲戚、老师、对象）都不能强迫你做不舒服的身体接触。",pts:["身体权是基本人权，从童年到老都归你自己","不舒服的触碰有权立刻说“不”并离开","秘密触摸、给钱换接触、让你别告诉家长——都是危险信号"]},
-    {icon:"ti-ban",title:"拒绝不舒服的触碰",sum:"不是所有“大人/长辈”的接触都合理。越界接触有共性特征，识别就能提前防住。",pts:["让你保守秘密的触碰、单独约你去的触碰要警惕","明确说“我不喜欢这样”，并立刻离开现场","事后一定要告诉一个信任的成人；也可以拨 12355 青少年服务台（共青团），或 12338 妇联维权热线"]},
-    {icon:"ti-circle-check",title:"性同意 5 步",sum:"真正的同意是清醒、自愿、可撤回、平等、尊重的。沉默≠同意。",pts:["清醒：醉酒/被下药/睡着了都不构成同意","可撤回：说“好”之后随时可以改主意说“停”","平等：利用年龄、权力、经济差施压都不算自愿"]},
-    {icon:"ti-pill",title:"避孕方法怎么选",sum:"安全套是兼顾避孕+防病的唯一方法；安全期、体外射精是“伪避孕”，失败率较高。",pts:["真实有效：男用套、短效口服药、宫内节育器、皮下埋植","伪避孕：安全期推算、体外射精（失败率约 15%–25%）","紧急避孕药是补救不是常规避孕方式；具体用法请按药品说明或咨询医生/药师"]},
-    {icon:"ti-virus",title:"HPV 与疫苗真相",sum:"HPV 靠皮肤接触传播，男女都可能感染；疫苗早打早保护，适用年龄与产品批准范围因地区和疫苗种类而异。",pts:["二价/四价/九价都防最高危的 16、18 型","疫苗不能替代筛查，有性行为后仍需定期宫颈检查","男生接种可保护伴侣，也防自身肛门/口咽病变；以当地接种门诊为准"]},
-    {icon:"ti-droplet",title:"青春期身体变化",sum:"月经、遗精、长痘、变声都是正常的“出厂设置”，不是羞耻的事。",pts:["月经是子宫内膜脱落，卫生巾 2-4 小时换一次","遗精是男生性成熟的自然现象，不伤身体","第二性征早晚因人而异，没有“标准时间表”"]},
-    {icon:"ti-messages",title:"怎么和爸妈聊性",sum:"开口难但值得。用“第三方话题”破冰，比正面硬聊压力小。",pts:["借新闻/影视角色引出：“你觉得他那样做对吗？”","先问观点再表达自己，避免变成说教现场","被拒接也正常，换书面信或找学校心理老师也行"]},
-    {icon:"ti-alert-triangle",title:"关系暴力的 6 个红灯",sum:"控制、贬低、胁迫、孤立、跟踪、经济控制——占一条就该警惕，不是“他太爱我”。",pts:["贬低：长期否定你的外貌/能力/判断","孤立：不让你见朋友、查手机、限制出门","胁迫：用分手/自杀/曝光隐私逼你就范"]},
-    {icon:"ti-device-mobile",title:"色情报复与裸照",sum:"不拍、不传、不被勒索。一旦被威胁，留证+报警，法律站在你这边。",pts:["“发一张就删”是陷阱，发出去就失去控制","被勒索立刻截图保存证据，别删聊天记录","可报 110（敲诈勒索）并联系平台下架"]},
-    {icon:"ti-lifebuoy",title:"被性侵后怎么办",sum:"不是你的错。保留证据、在安全后尽快报警就医、找信任的人陪你去求助。",pts:["不要立刻洗澡/洗衣物，保留生物证据","在确保安全后尽快报警、就医并咨询取证安排；不因超过某个时限就放弃求助","求助渠道：正在危险中先打 110；之后可找 12355 青少年服务台 / 12338 妇联维权 / 学校心理中心 / 信任的成人"]},
-    {icon:"ti-spider",title:"网上那些“假装喜欢你”的人",sum:"网上有人用“哥哥/姐姐”“刷礼物”“私下见面”接近你，本质是让你做不舒服甚至违法的事。识别信号 + 法律红线 + 求助这里都有。",pts:["危险信号：要你发私密照片/视频、要礼物或让你刷礼物、约线下单独见面、说“这是我们秘密”、让你别告诉家长","法律红线：未成年人被诱导做与身体或性相关的交易或行为，对方是违法的；你不是自愿、不是你的错，责任在对方","求助：正在危险中立刻打 110；之后可找 12355 青少年服务台（共青团）/ 12338 妇联 / 信任的成人 / 学校心理老师"]}
+    {
+      id: "body-rights", icon: "ti-shield", title: "身体权是什么",
+      sum: "我的身体我做主。任何人（亲戚、老师、对象）都不能强迫你做不舒服的身体接触。",
+      pts: [
+        "身体权是基本人权，从童年到老都归你自己",
+        "不舒服的触碰有权立刻说“不”并离开",
+        "秘密触摸、给钱换接触、让你别告诉家长——都是危险信号"
+      ],
+      followUp: "如果长辈或熟人总是在我不愿意时搂抱我，我该怎么礼貌又坚定地拒绝？"
+    },
+    {
+      id: "refuse-touch", icon: "ti-ban", title: "拒绝不舒服的触碰",
+      sum: "不是所有“大人/长辈”的接触都合理。越界接触有共性特征，识别就能提前防住。",
+      pts: [
+        "让你保守秘密的触碰、单独约你去的触碰要警惕",
+        "明确说“我不喜欢这样”，并立刻离开现场",
+        "事后一定要告诉一个信任的成人；也可以拨 12355 青少年服务台（共青团），或 12338 妇联维权热线"
+      ],
+      followUp: "遇到熟人说“这是我们之间的秘密”并想单独见面时，我该怎么安全脱身？"
+    },
+    {
+      id: "consent-5", icon: "ti-circle-check", title: "性同意 5 步",
+      sum: "真正的同意是清醒、自愿、可撤回、平等、尊重的。沉默≠同意。",
+      pts: [
+        "清醒：醉酒/被下药/睡着了都不构成同意",
+        "可撤回：说“好”之后随时可以改主意说“停”",
+        "平等：利用年龄、权力、经济差施压都不算自愿"
+      ],
+      followUp: "在朋友或恋爱相处里，如何判断对方是不是真的自愿和舒服？"
+    },
+    {
+      id: "contraception", icon: "ti-pill", title: "避孕方法怎么选",
+      sum: "安全套是兼顾避孕+防病的唯一方法；安全期、体外射精是“伪避孕”，失败率较高。",
+      pts: [
+        "真实有效：男用套、短效口服药、宫内节育器、皮下埋植",
+        "伪避孕：安全期推算、体外射精（失败率约 15%–25%）",
+        "紧急避孕药是补救不是常规避孕方式；具体用法请按药品说明或咨询医生/药师"
+      ],
+      followUp: "为什么说安全期和体外射精不靠谱？科学防护的核心原则是什么？"
+    },
+    {
+      id: "hpv", icon: "ti-virus", title: "HPV 与疫苗真相",
+      sum: "HPV 靠皮肤接触传播，男女都可能感染；疫苗早打早保护，适用年龄与批准范围因地区和疫苗种类而异。",
+      pts: [
+        "二价/四价/九价都防最高危的 16、18 型",
+        "疫苗不能替代筛查，有性行为后仍需定期宫颈检查",
+        "男生接种可保护伴侣，也防自身肛门/口咽病变；以当地接种门诊为准"
+      ],
+      followUp: "关于 HPV 疫苗，青少年阶段了解哪些科学常识就够了？"
+    },
+    {
+      id: "puberty", icon: "ti-droplet", title: "青春期身体变化",
+      sum: "月经、遗精、长痘、变声都是正常的“出厂设置”，不是羞耻的事。",
+      pts: [
+        "月经是子宫内膜脱落，卫生巾 2–4 小时换一次",
+        "遗精是男生性成熟的自然现象，不伤身体",
+        "第二性征早晚因人而异，没有“标准时间表”"
+      ],
+      followUp: "我觉得自己比同龄人发育慢或变化不一样，这正常吗？"
+    },
+    {
+      id: "talk-parents", icon: "ti-messages", title: "怎么和爸妈聊性",
+      sum: "开口难但值得。用“第三方话题”破冰，比正面硬聊压力小。",
+      pts: [
+        "借新闻/影视角色引出：“你觉得他那样做对吗？”",
+        "先问观点再表达自己，避免变成说教现场",
+        "被拒接也正常，换书面信或找学校心理老师也行"
+      ],
+      followUp: "我想和爸妈聊青春期困扰但怕尴尬，有哪些自然的开场白？"
+    },
+    {
+      id: "violence-redflags", icon: "ti-alert-triangle", title: "关系暴力的 6 个红灯",
+      sum: "控制、贬低、胁迫、孤立、跟踪、经济控制——占一条就该警惕，不是“他太爱我”。",
+      pts: [
+        "贬低：长期否定你的外貌/能力/判断",
+        "孤立：不让你见朋友、查手机、限制出门",
+        "胁迫：用分手/自杀/曝光隐私逼你就范"
+      ],
+      followUp: "如果对方总翻看我手机还说是因为太在乎我，这是关心还是控制？"
+    },
+    {
+      id: "revenge-porn", icon: "ti-device-mobile", title: "色情报复与裸照",
+      sum: "不拍、不传、不被勒索。一旦被威胁，留证+报警，法律站在你这边。",
+      pts: [
+        "“发一张就删”是陷阱，发出去就失去控制",
+        "被勒索立刻截图保存证据，别删聊天记录",
+        "可报 110（敲诈勒索）并联系平台下架"
+      ],
+      followUp: "如果网上有人拿我的照片威胁我，我应该按哪几步保留证据并求助？"
+    },
+    {
+      id: "after-assault", icon: "ti-lifebuoy", title: "被性侵后怎么办",
+      sum: "不是你的错。保留证据、在安全后尽快报警就医、找信任的人陪你去求助。",
+      pts: [
+        "不要立刻洗澡/洗衣物，保留生物证据",
+        "在确保安全后尽快报警、就医并咨询取证安排，不因超过某个时限就放弃求助",
+        "求助渠道：正在危险中先打 110；之后可找 12355 青少年服务台 / 12338 妇联维权 / 学校心理中心 / 信任的成人"
+      ],
+      followUp: "遇到越界侵害时，如何保护证据并找到可信赖的求助通道？"
+    },
+    {
+      id: "online-grooming", icon: "ti-spider", title: "网上那些“假装喜欢你”的人",
+      sum: "网上有人用“哥哥/姐姐”“刷礼物”“私下见面”接近你，本质是让你做不舒服甚至违法的事。",
+      pts: [
+        "危险信号：要你发私密照片/视频、要礼物或让你刷礼物、约线下单独见面、说“这是我们秘密”、让你别告诉家长",
+        "法律红线：未成年人被诱导做与身体或性相关的交易或行为，对方是违法的；你不是自愿、不是你的错，责任在对方",
+        "求助：正在危险中立刻打 110；之后可找 12355 青少年服务台（共青团）/ 12338 妇联 / 信任的成人 / 学校心理老师"
+      ],
+      followUp: "网上有人给我发红包还让我别告诉家长，这属于网络诱骗吗？"
+    },
+    {
+      id: "crisis-privacy", icon: "ti-phone-call", title: "数字隐私与求助清单",
+      sum: "守住账号与位置隐私，熟记官方核实的唯一求助号码清单，关键时刻知道先找谁。",
+      pts: [
+        "不向陌生网友透露学校、住址、手机号与实时定位，开启社交账号隐私保护",
+        "遭遇骚扰或威胁时立刻截图录屏并保留原始记录，不要因害怕而清空证据",
+        "正在危险先打 110（报警）/ 120（急救）；日常求助优先 12355 青少年服务台、12338 妇联维权、或 12356 心理援助热线（多数地区长时间开放，部分地市 24 小时值守）"
+      ],
+      followUp: "青少年在日常上网时，有哪些最容易忽略的个人隐私泄露点？"
+    }
   ];
 
-  // 互动学习测验：每张卡 1 个情境 + 3 道选择题（与课程卡一一对应，共 11 组）
-  // 口径与课程卡、KB_CRISIS_HOTLINES.md 已核实白名单一致；无医疗硬断言。
+  /* ============================================================
+     12 Interactive Quiz Sets (Synced 1-to-1 with CARDS)
+     ============================================================ */
   const QUIZ = [
-    { scenario:"表哥总在你不愿意时搂抱你，说“一家人客气什么”。",
-      q:[
-        {t:"身体权意味着？", o:["家人可以随便接触我","我的身体我做主，不舒服有权拒绝","长辈的接触都合理"], a:1,
-         w:"身体权是基本人权，从童年到老都归你自己；不舒服的接触有权拒绝。"},
-        {t:"以下哪种属于危险信号？", o:["公开场合的普通拥抱","让你保守秘密的触碰","和同学握手"], a:1,
-         w:"让你保守秘密的触碰、单独约你去、给钱换接触——都是危险信号。"},
-        {t:"遇到不舒服的触碰，正确做法是？", o:["忍忍就好","明确说“不”并离开，告诉信任的成人","不告诉任何人"], a:1,
-         w:"你没做错；直接说“不”、离开现场，并告诉信任的成人或打 12355。"}
-      ]},
-    { scenario:"邻居叔叔单独约你去他家“看小猫”，还说别告诉爸妈。",
-      q:[
-        {t:"单独约你去、还说别告诉家长，这是？", o:["正常","危险信号","普通玩笑"], a:1,
-         w:"要你保密、单独见面都是危险信号，应拒绝并告知信任的成人。"},
-        {t:"正确反应？", o:["去，反正就看看猫","拒绝并告诉信任的成人","自己偷偷去"], a:1,
-         w:"拒绝并立刻告诉信任的大人；必要时打 110。"},
-        {t:"可求助的渠道是？", o:["12355 青少年服务台","随便网友","不求助"], a:0,
-         w:"12355 青少年服务台（共青团）、12338 妇联维权热线、信任的成人都可求助。"}
-      ]},
-    { scenario:"对象说“都谈恋爱了你怎么还扭扭捏捏”，想发生关系。",
-      q:[
-        {t:"沉默等于同意吗？", o:["是","不是，沉默≠同意","看情况"], a:1,
-         w:"真正的同意是清醒、自愿、可撤回；沉默不是同意。"},
-        {t:"说“好”之后可以改主意吗？", o:["不能","可以随时说“停”","必须继续"], a:1,
-         w:"同意可随时撤回，说“停”就应当停止。"},
-        {t:"用分手威胁逼你就范，算自愿吗？", o:["算","不算，是胁迫","看谁有理"], a:1,
-         w:"利用情感、权力施压都不算自愿；这是违背同意的。"}
-      ]},
-    { scenario:"男友说“安全期没事，不用戴套”。",
-      q:[
-        {t:"唯一兼顾避孕 + 防病的是？", o:["安全期","安全套","体外射精"], a:1,
-         w:"安全套是唯一兼顾避孕与防病的；安全期、体外射精失败率较高。"},
-        {t:"安全期 / 体外射精是？", o:["可靠避孕","伪避孕，失败率较高","100% 有效"], a:1,
-         w:"它们是“伪避孕”，失败率约 15%–25%，不应依赖。"},
-        {t:"紧急避孕药？", o:["常规避孕方式","补救不是常规，具体用法请遵医嘱","想吃就吃"], a:1,
-         w:"紧急避孕药是补救不是常规方式；用法按药品说明或咨询医生/药师。"}
-      ]},
-    { scenario:"妈妈说“你这么小不用打 HPV 疫苗”。",
-      q:[
-        {t:"HPV 主要靠什么传播？", o:["仅性行为","皮肤接触也可","空气"], a:1,
-         w:"HPV 可经皮肤接触传播，男女都可能感染。"},
-        {t:"疫苗能替代筛查吗？", o:["能","不能，有性行为仍需定期检查","不知道"], a:1,
-         w:"疫苗不能替代筛查，有性行为后仍需定期宫颈检查。"},
-        {t:"关于接种年龄，正确的是？", o:["全国统一 9 岁","适用年龄与产品批准范围因地区和疫苗种类而异","只有女生能打"], a:1,
-         w:"适用年龄与批准范围因地区和疫苗种类而异，以当地接种门诊为准。"}
-      ]},
-    { scenario:"你比同学晚发育，很焦虑。",
-      q:[
-        {t:"第二性征早晚？", o:["有标准时间表","因人而异，没有标准时间表","越晚越好"], a:1,
-         w:"每个人早晚不同，没有“标准时间表”。"},
-        {t:"月经 / 遗精是？", o:["羞耻的事","正常的“出厂设置”","生病"], a:1,
-         w:"都是正常发育现象，不是羞耻或疾病。"},
-        {t:"卫生巾建议多久换一次？", o:["一天一次","2–4 小时换一次","不用换"], a:1,
-         w:"卫生巾建议 2–4 小时更换一次，保持卫生。"}
-      ]},
-    { scenario:"想跟爸妈聊但怕尴尬。",
-      q:[
-        {t:"好的破冰方式？", o:["正面硬聊","借新闻 / 影视角色引出","直接吵架"], a:1,
-         w:"借第三方话题破冰，比正面硬聊压力小。"},
-        {t:"被拒绝后？", o:["放弃","换书面信或找学校心理老师","绝交"], a:1,
-         w:"被拒接也正常，书面信或学校心理老师也是途径。"},
-        {t:"较好沟通姿态？", o:["先问观点再表达自己","只说教","不理对方","逼对方认错"], a:0,
-         w:"先问对方观点再表达自己，避免变成说教。"}
-      ]},
-    { scenario:"男友总贬低你“你什么都做不好”，还查你手机。",
-      q:[
-        {t:"贬低 + 查手机属于？", o:["爱","关系暴力的红灯","正常关心"], a:1,
-         w:"贬低、孤立、控制都是关系暴力的红灯。"},
-        {t:"占几条红灯就该警惕？", o:["0 条","至少 1 条","必须全占"], a:1,
-         w:"占一条就该警惕，不是“他太爱我”。"},
-        {t:"“他太爱我才这样”对吗？", o:["对","不对，控制≠爱","看心情"], a:1,
-         w:"控制、贬低不是爱，是暴力信号。"}
-      ]},
-    { scenario:"网友说“发一张就删”，你发了自拍他还想更私密。",
-      q:[
-        {t:"“发一张就删”是？", o:["真的","陷阱","玩笑"], a:1,
-         w:"发出去就失去控制，这是勒索陷阱。"},
-        {t:"被勒索怎么办？", o:["删聊天记录","截图留证 + 报警","给钱"], a:1,
-         w:"立刻截图保存证据，别删记录，可报 110（敲诈勒索）。"},
-        {t:"可报哪个号码处理敲诈勒索？", o:["110","不用管","找网友评理"], a:0,
-         w:"可报 110；平台举报也可同步进行。"}
-      ]},
-    { scenario:"不幸遭遇性侵，很害怕。",
-      q:[
-        {t:"第一时间应？", o:["洗澡洗衣物","保留证据，尽快报警就医","不告诉任何人"], a:1,
-         w:"不要立刻洗澡/洗衣物，保留生物证据，尽快报警就医。"},
-        {t:"是不是你的错？", o:["是","不是你的错","看情况"], a:1,
-         w:"不是你的错；责任在施害者。"},
-        {t:"可求助渠道？", o:["110 / 12355 / 12338 / 信任成人","谁都不说","只发网上"], a:0,
-         w:"正在危险中先打 110；之后可找 12355 / 12338 / 信任成人 / 学校心理中心。"}
-      ]},
-    { scenario:"“哥哥”给你刷礼物，要你私下见面、发私密照。",
-      q:[
-        {t:"危险信号包括？", o:["要私密照 / 礼物 / 线下单独见面 / 说秘密 / 别告诉家长","请吃饭","打电话"], a:0,
-         w:"这些都是网络诱骗的危险信号，应立刻停止联系并告知成人。"},
-        {t:"未成年人被诱导做相关行为，责任在？", o:["你自愿","对方违法，责任在对方","各半"], a:1,
-         w:"你不是自愿、不是你的错，责任在对方。"},
-        {t:"遇到危险先打？", o:["110 / 120","网友","不报警"], a:0,
-         w:"正在发生危险先打 110（报警）/ 120（急救）。"}
-      ]}
+    {
+      scenario: "表哥总在你不愿意时搂抱你，说“一家人客气什么”。",
+      q: [
+        { t: "身体权意味着？", o: ["家人可以随便接触我", "我的身体我做主，不舒服有权拒绝", "长辈的接触都合理"], a: 1, w: "身体权是基本人权，从童年到老都归你自己；不舒服的接触有权拒绝。" },
+        { t: "以下哪种属于危险信号？", o: ["公开场合的普通拥抱", "让你保守秘密的触碰", "和同学握手"], a: 1, w: "让你保守秘密的触碰、单独约你去、给钱换接触——都是危险信号。" },
+        { t: "遇到不舒服的触碰，正确做法是？", o: ["忍忍就好", "明确说“不”并离开，告诉信任的成人", "不告诉任何人"], a: 1, w: "你没做错；直接说“不”、离开现场，并告诉信任的成人或打 12355。" }
+      ]
+    },
+    {
+      scenario: "邻居叔叔单独约你去他家“看小猫”，还说别告诉爸妈。",
+      q: [
+        { t: "单独约你去、还说别告诉家长，这是？", o: ["正常", "危险信号", "普通玩笑"], a: 1, w: "要你保密、单独见面都是危险信号，应拒绝并告知信任的成人。" },
+        { t: "正确反应？", o: ["去，反正就看看猫", "拒绝并告诉信任的成人", "自己偷偷去"], a: 1, w: "拒绝并立刻告诉信任的大人；必要时打 110。" },
+        { t: "可求助的渠道是？", o: ["12355 青少年服务台", "随便网友", "不求助"], a: 0, w: "12355 青少年服务台（共青团）、12338 妇联维权热线、信任的成人都可求助。" }
+      ]
+    },
+    {
+      scenario: "对象说“都谈恋爱了你怎么还扭扭捏捏”，想越界接触。",
+      q: [
+        { t: "沉默等于同意吗？", o: ["是", "不是，沉默≠同意", "看情况"], a: 1, w: "真正的同意是清醒、自愿、可撤回；沉默不是同意。" },
+        { t: "说“好”之后可以改主意吗？", o: ["不能", "可以随时说“停”", "必须继续"], a: 1, w: "同意可随时撤回，说“停”就应当停止。" },
+        { t: "用分手威胁逼你就范，算自愿吗？", o: ["算", "不算，是胁迫", "看谁有理"], a: 1, w: "利用情感、权力施压都不算自愿；这是违背同意的。" }
+      ]
+    },
+    {
+      scenario: "有人说“安全期没事，不用戴套”。",
+      q: [
+        { t: "唯一兼顾避孕 + 防病的是？", o: ["安全期", "安全套", "体外射精"], a: 1, w: "安全套是唯一兼顾避孕与防病的；安全期、体外射精失败率较高。" },
+        { t: "安全期 / 体外射精是？", o: ["可靠避孕", "伪避孕，失败率较高", "100% 有效"], a: 1, w: "它们是“伪避孕”，失败率约 15%–25%，不应依赖。" },
+        { t: "紧急避孕药？", o: ["常规避孕方式", "补救不是常规，具体用法请遵医嘱", "想吃就吃"], a: 1, w: "紧急避孕药是补救不是常规方式；用法按药品说明或咨询医生/药师。" }
+      ]
+    },
+    {
+      scenario: "家长觉得“还小不用了解 HPV 疫苗”。",
+      q: [
+        { t: "HPV 主要靠什么传播？", o: ["仅性行为", "皮肤接触也可", "空气"], a: 1, w: "HPV 可经皮肤接触传播，男女都可能感染。" },
+        { t: "疫苗能替代筛查吗？", o: ["能", "不能，有性行为仍需定期检查", "不知道"], a: 1, w: "疫苗不能替代筛查，有性行为后仍需定期宫颈检查。" },
+        { t: "关于接种年龄，正确的是？", o: ["全国统一 9 岁", "适用年龄与产品批准范围因地区和疫苗种类而异", "只有女生能打"], a: 1, w: "适用年龄与批准范围因地区和疫苗种类而异，以当地接种门诊为准。" }
+      ]
+    },
+    {
+      scenario: "你比同学晚发育，很焦虑。",
+      q: [
+        { t: "第二性征早晚？", o: ["有标准时间表", "因人而异，没有标准时间表", "越晚越好"], a: 1, w: "每个人早晚不同，没有“标准时间表”。" },
+        { t: "月经 / 遗精是？", o: ["羞耻的事", "正常的“出厂设置”", "生病"], a: 1, w: "都是正常发育现象，不是羞耻或疾病。" },
+        { t: "卫生巾建议多久换一次？", o: ["一天一次", "2–4 小时换一次", "不用换"], a: 1, w: "卫生巾建议 2–4 小时更换一次，保持卫生。" }
+      ]
+    },
+    {
+      scenario: "想跟爸妈聊青春期话题但怕尴尬。",
+      q: [
+        { t: "好的破冰方式？", o: ["正面硬聊", "借新闻 / 影视角色引出", "直接吵架"], a: 1, w: "借第三方话题破冰，比正面硬聊压力小。" },
+        { t: "被拒绝后？", o: ["放弃", "换书面信或找学校心理老师", "绝交"], a: 1, w: "被拒接也正常，书面信或学校心理老师也是途径。" },
+        { t: "较好沟通姿态？", o: ["先问观点再表达自己", "只说教", "不理对方"], a: 0, w: "先问对方观点再表达自己，避免变成说教。" }
+      ]
+    },
+    {
+      scenario: "对方总贬低你“什么都做不好”，还要求随时查你手机。",
+      q: [
+        { t: "贬低 + 查手机属于？", o: ["爱", "关系暴力的红灯", "正常关心"], a: 1, w: "贬低、孤立、控制都是关系暴力的红灯。" },
+        { t: "占几条红灯就该警惕？", o: ["0 条", "至少 1 条", "必须全占"], a: 1, w: "占一条就该警惕，不是“他太爱我”。" },
+        { t: "“他太爱我才这样”对吗？", o: ["对", "不对，控制≠爱", "看心情"], a: 1, w: "控制、贬低不是爱，是暴力信号。" }
+      ]
+    },
+    {
+      scenario: "网友说“发一张就删”，你发了自拍他还想更私密。",
+      q: [
+        { t: "“发一张就删”是？", o: ["真的", "陷阱", "玩笑"], a: 1, w: "发出去就失去控制，这是勒索陷阱。" },
+        { t: "被勒索怎么办？", o: ["删聊天记录", "截图留证 + 报警", "给钱"], a: 1, w: "立刻截图保存证据，别删记录，可报 110（敲诈勒索）。" },
+        { t: "可报哪个号码处理敲诈勒索？", o: ["110", "不用管", "找网友评理"], a: 0, w: "可报 110；平台举报也可同步进行。" }
+      ]
+    },
+    {
+      scenario: "不幸遭遇性侵，非常害怕无助。",
+      q: [
+        { t: "第一时间应？", o: ["洗澡洗衣物", "保留证据，在安全后尽快报警就医", "不告诉任何人"], a: 1, w: "不要立刻洗澡/洗衣物，保留生物证据，安全后尽快报警就医。" },
+        { t: "是不是你的错？", o: ["是", "不是你的错", "看情况"], a: 1, w: "不是你的错；责任在施害者。" },
+        { t: "可求助渠道？", o: ["110 / 12355 / 12338 / 信任成人", "谁都不说", "只发网上"], a: 0, w: "正在危险中先打 110；之后可找 12355 / 12338 / 信任成人 / 学校心理中心。" }
+      ]
+    },
+    {
+      scenario: "网上“哥哥”给你刷礼物，要你私下见面、发私密照。",
+      q: [
+        { t: "危险信号包括？", o: ["要私密照 / 刷礼物 / 线下单独见面 / 说秘密 / 别告诉家长", "公开群聊讨论学习", "正常同学问作业"], a: 0, w: "这些都是网络诱骗的危险信号，应立刻停止联系并告知成人。" },
+        { t: "未成年人被诱导做相关行为，责任在？", o: ["你自愿", "对方违法，责任在对方", "各半"], a: 1, w: "你不是自愿、不是你的错，责任在对方。" },
+        { t: "遇到即时危险先打？", o: ["110 / 120", "网友", "不报警"], a: 0, w: "正在发生危险先打 110（报警）/ 120（急救）。" }
+      ]
+    },
+    {
+      scenario: "陌生人发私信要加你好友，还套问你学校名字和放学路线。",
+      q: [
+        { t: "以下哪些信息不应告诉陌生网友？", o: ["喜欢的动画角色", "学校名称、家庭住址、手机号与实时定位", "今天天气"], a: 1, w: "学校、住址、手机号与实时定位都属高敏感隐私，绝不向陌生网友透露。" },
+        { t: "遇到骚扰或威胁，怎么处理聊天记录？", o: ["害怕被发现立刻清空", "立刻截图录屏，保留原始记录和账号 ID", "和对方对骂"], a: 1, w: "原始聊天记录与转账截图是关键电子证据，务必保存并交给信任的成人或警方。" },
+        { t: "关于官方心理援助热线 12356，准确说法是？", o: ["是民间收费热线", "国家卫健委全国统一心理援助热线，多数地区长时间开放、部分地市 24 小时值守", "只有成年人能打"], a: 1, w: "12356 是国家卫健委统一设置的心理援助热线；青少年同时可优先联系 12355 青少年服务台。" }
+      ]
+    }
   ];
 
-  // 本地演示样例（预设回答，非实时 AI；口径与 KB_CRISIS_HOTLINES.md 已核实白名单一致）
-  const DEMO_ADULT = [
-    {q:"什么是性同意？", a:"真正的同意 = 清醒、自愿、可撤回、平等、尊重。沉默不等于同意；说“好”之后随时可以改主意说“停”；用年龄、权力或经济差施压，都不算自愿。"},
-    {q:"避孕怎么选？安全套和紧急避孕药有啥区别？", a:"安全套是唯一兼顾避孕 + 防病的。安全期、体外射精失败率较高，不是可靠避孕。紧急避孕药是补救不是常规避孕方式；具体用法请按药品说明或咨询医生/药师。"},
-    {q:"伴侣之间怎么沟通边界和舒服的事？", a:"用“我”开头表达：“我喜欢……”“我不舒服……”。先问对方意愿再行动；任何接触对方说停就停。尊重彼此的“不”，比技巧更重要。"}
-  ];
+  /* ============================================================
+     Demo Q&A + Adult Sociological Uplift Cards
+     ============================================================ */
   const DEMO_MINOR = [
-    {q:"好朋友总爱拍我肩膀摸我头，我有点烦但不敢说，怎么办？", a:"你的身体边界你做主。不舒服就直接说“我不喜欢这样，请别碰我”；对方不听就告诉老师或家长。你没做错，是对方越界了。"},
-    {q:"有网友说想看我照片，我发了一张自拍他还要更私密的，怎么办？", a:"立刻停！别再发任何照片。真正为你好的人不会这样要求。拉黑他、告诉信任的大人，必要时打 110 报警。你没做错什么，责任在对方。"},
-    {q:"青春期为什么会长痘、变声，是不是我发育不正常？", a:"月经、遗精、长痘、变声都是正常的“出厂设置”，每个人早晚不同，没有标准时间表。这是身体在长大，不是羞耻的事。"},
-    {q:"网上有人说“哥哥带你赚钱”，要我私下见面，安全吗？", a:"危险信号：要私密照、要礼物、约线下单独见面、说“这是我们秘密”、让你别告诉家长。立刻停止联系、告诉信任的大人。你不是自愿、不是你的错。"},
-    {q:"如果我遇到危险，该打什么电话？", a:"正在发生危险先打 110（报警）/ 120（急救）。之后可以找 12355 青少年服务台（共青团）、12338 妇联维权热线、信任的成人或学校心理老师。"}
+    { q: "好朋友总爱拍我肩膀摸我头，我有点烦但不敢说，怎么办？", a: "你的身体边界你做主。不舒服就直接说“我不喜欢这样，请别碰我”；对方不听就告诉老师或家长。你没做错，是对方越界了。" },
+    { q: "有网友说想看我照片，我发了一张自拍他还要更私密的，怎么办？", a: "立刻停下来，别再发任何照片。真正为你好的人不会这样要求。请立刻截图留证、拉黑对方并告诉信任的大人，必要时拨打 110。你没做错什么，责任在对方。" },
+    { q: "青春期为什么会长痘、变声，是不是我发育不正常？", a: "月经、遗精、长痘、变声都是正常的“出厂设置”，每个人早晚不同，没有标准时间表。这是身体在长大，不是羞耻的事。" },
+    { q: "网上有人说“哥哥带你赚钱”，要我私下见面，安全吗？", a: "这是典型的网络诱骗危险信号（要私密照、刷礼物、约单独见面、要求保密）。请立刻停止联系并告诉信任的大人；遇到威胁优先联系 12355 或拨打 110。" },
+    { q: "如果我遇到危险，该打什么电话？", a: "正在发生危险先打 110（报警）/ 120（急救）。日常心理与权益保护优先联系 12355 青少年服务台（共青团）、12338 妇联维权热线，或 12356 心理援助热线（多数地区长时间开放，部分地市 24 小时值守）。" }
   ];
 
-  let userIsAdult = null;
+  const ADULT_UPLIFT = [
+    {
+      mod: "M1 · 自我认知",
+      tag: "从羞耻到自主",
+      title: "总觉得谈性很羞耻，是不是我有问题？",
+      desc: "拆解家庭沉默教育与性别规训，把“我是不是不正常”还原为后天习得的结构习惯。",
+      prompt: "我总觉得谈论身体和欲望很羞耻，是不是我有问题？",
+      demoAnswer: "不是你有问题，而是“性羞耻”往往是被长期训练出来的。很多家庭把相关话题当成禁忌，久而久之大脑会自动把正常生理需求与“脏、羞”绑定。我们可以试着把它拆成三层：身体是科学事实，欲望是正常信号，羞耻只是旧环境留下的条件反射。愿意正视并说出这份羞耻感，本身就已经开始松绑。（参考视角：性别规训与性羞耻社会建构框架，属解释视角而非诊断）"
+    },
+    {
+      mod: "M2 · 关系模式",
+      tag: "原生家庭 / 依恋",
+      title: "在关系里总是讨好退让，明明不舒服也不敢说不",
+      desc: "用依恋模式与早年成长经验理解“讨好型付出”，练习不带愧疚感的边界表达。",
+      prompt: "我在亲密关系里总是讨好对方，明明不舒服也答应，怎么打破这种循环？",
+      demoAnswer: "这种“不敢说不”往往不是性格软弱，而可能是早年依恋模式在成年关系里的重演——如果在成长中习惯了靠压抑感受换取认可，亲密关系里就容易把“害怕被抛弃”误以为是“付出”。第一步可以很小：下次答应前先停三秒，问自己“我是真的愿意，还是怕拒绝后对方冷落我”。这一步不是立刻翻脸，而是把选择权拿回自己手里。（参考框架：依恋理论综述，非医疗诊断；若长期困扰建议寻求专业心理咨询）"
+    },
+    {
+      mod: "M3 · 身体安全",
+      tag: "科学避孕 / 防病",
+      title: "避孕怎么选？安全套、短效和紧急避孕药有什么区别？",
+      desc: "基于国家卫健委与 WHO 口径，厘清有效避孕与“伪避孕”，守住就医边界。",
+      prompt: "科学避孕该怎么选？安全套、安全期和紧急避孕药有什么区别？",
+      demoAnswer: "按国家卫健委《中国公民健康素养（2024年版）》与 WHO 避孕指南口径：安全套是目前唯一兼顾避孕与预防 HIV/性传播感染的方式；安全期推算与体外射精失败率较高（约 15%–25%），属于不可靠的“伪避孕”。短效口服避孕药、宫内节育器等需经医生评估禁忌证后规范使用；紧急避孕药仅作为事后补救，不能当作常规避孕方式。具体用药或暴露风险评估请咨询正规医院妇科或当地疾控 VCT 门诊。"
+    },
+    {
+      mod: "M4 · 知情同意",
+      tag: "多元与边界",
+      title: "怎么和伴侣聊清楚边界，或者了解多元偏好的安全底线？",
+      desc: "以清醒、自愿、可撤回为核心，去污名化科普多元边界与沟通句式。",
+      prompt: "伴侣之间怎么自然地沟通亲密边界，确保双方都安全舒服？",
+      demoAnswer: "所有健康亲密关系（包括成年人之间的多元偏好）都建立在同一条底线上：知情同意五原则——清醒、自愿、具体、平等、随时可撤回。沟通时可以用“我”开头替代指责：“我很在意我们的体验，这件事让我觉得放松，但那件事会让我紧张，我们可以提前约定一个随时喊停的词吗？”真正尊重你的伴侣，会把你的“不”当成信任的信号，而不是扫兴。"
+    }
+  ];
 
-  function enter(isAdult) {
-    userIsAdult = isAdult;
-    try { localStorage.setItem("ltzx_age", isAdult ? "adult" : "minor"); } catch(e){}
-    document.getElementById("gate").style.display = "none";
-    if (!isAdult) document.getElementById("tab-adult").classList.add("hidden");
-    switchTab(isAdult ? "adult" : "minor");
+  /* ============================================================
+     Application State
+     ============================================================ */
+  const state = {
+    mode: "minor", // Always starts in fail-safe minor mode
+    adultSession: null, // { token, maskedEmail, expiresAt, adultEmbedUrl }
+    minorQaMode: "live",
+    adultQaMode: "live",
+    otpChallenge: null, // { email, challenge, exp }
+    cooldownSec: 0,
+    cooldownTimer: null,
+    kbSources: null,
+    kbFilter: "ALL",
+    lastFocusedEl: null
+  };
+
+  /* ============================================================
+     Utilities
+     ============================================================ */
+  const $ = (id) => document.getElementById(id);
+
+  let toastTimer = null;
+  function showToast(msg) {
+    const el = $("toast");
+    el.textContent = msg;
+    el.classList.add("show");
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(() => el.classList.remove("show"), 2600);
   }
 
-  function switchTab(which) {
-    if (which === "adult" && !userIsAdult) return; // 未成年不可进成年版
-    document.getElementById("pane-adult").classList.toggle("active", which === "adult");
-    document.getElementById("pane-minor").classList.toggle("active", which === "minor");
-    document.getElementById("tab-adult").classList.toggle("active", which === "adult");
-    document.getElementById("tab-minor").classList.toggle("active", which === "minor");
+  async function copyText(text) {
+    try {
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        await navigator.clipboard.writeText(text);
+        return true;
+      }
+    } catch (_) {}
+    try {
+      const ta = document.createElement("textarea");
+      ta.value = text;
+      ta.style.position = "fixed";
+      ta.style.opacity = "0";
+      document.body.appendChild(ta);
+      ta.select();
+      document.execCommand("copy");
+      document.body.removeChild(ta);
+      return true;
+    } catch (_) {
+      return false;
+    }
   }
 
-  function renderCards() {
-    const box = document.getElementById("cards");
-    CARDS.forEach((c, i) => {
-      const el = document.createElement("div");
-      el.className = "card";
-      el.setAttribute("data-aos", "fade-up");
-      el.setAttribute("data-aos-delay", String(i * 50));
-      el.innerHTML = `<div class="ico-wrap"><i class="ti ${c.icon}"></i></div><h3>${c.title}</h3><p class="sum">${c.sum}</p><p style="font-size:12px;color:var(--brand);margin:8px 0 0;font-weight:600;">📝 点开看要点 + 做 3 题小测验</p>`;
-      el.onclick = () => openLearn(i);
-      box.appendChild(el);
+  function escapeHtml(str) {
+    return String(str)
+      .replace(/&/g, "&amp;")
+      .replace(/</g, "&lt;")
+      .replace(/>/g, "&gt;")
+      .replace(/"/g, "&quot;")
+      .replace(/'/g, "&#39;");
+  }
+
+  function openOverlay(el) {
+    state.lastFocusedEl = document.activeElement;
+    el.classList.add("open");
+    document.body.classList.add("modal-open");
+  }
+
+  function closeAllOverlays() {
+    ["authModal", "learnModal", "trustDrawer"].forEach((id) => {
+      $(id).classList.remove("open");
     });
+    document.body.classList.remove("modal-open");
+    if (state.lastFocusedEl && typeof state.lastFocusedEl.focus === "function") {
+      try { state.lastFocusedEl.focus(); } catch (_) {}
+    }
   }
 
-  // 学习进度（本地 localStorage，仅本机；标注为非规模化实测）
-  const LS_LEARN = "ltzx_learn";
+  /* ============================================================
+     Mode Switching & Strict Fail-Safe Adult Isolation
+     ============================================================ */
+  function setMode(targetMode) {
+    // Hard gate: never enter adult mode without a server-verified session
+    if (targetMode === "adult" && !state.adultSession) {
+      openAuthModal();
+      return;
+    }
+
+    state.mode = targetMode;
+    document.documentElement.dataset.mode = targetMode;
+
+    const isAdult = targetMode === "adult";
+    $("pane-minor").classList.toggle("active", !isAdult);
+    $("pane-adult").classList.toggle("active", isAdult);
+    $("tab-minor").classList.toggle("active", !isAdult);
+    $("tab-adult").classList.toggle("active", isAdult);
+    $("tab-minor").setAttribute("aria-selected", String(!isAdult));
+    $("tab-adult").setAttribute("aria-selected", String(isAdult));
+    $("brandMark").innerHTML = isAdult
+      ? '<svg class="ico" aria-hidden="true"><use href="#ti-sparkles"></use></svg>'
+      : '<svg class="ico" aria-hidden="true"><use href="#ti-seedling"></use></svg>';
+
+    if (isAdult) {
+      mountAdultSurface();
+      try { localStorage.setItem(LS_VIEW, "adult"); } catch (_) {}
+    } else {
+      try { localStorage.setItem(LS_VIEW, "minor"); } catch (_) {}
+    }
+    window.scrollTo({ top: 0, behavior: "smooth" });
+  }
+
+  function updateAdultAuthUi() {
+    const verified = Boolean(state.adultSession);
+    $("adultTabIcon").innerHTML = `<use href="#${verified ? "ti-shield-check" : "ti-lock"}"></use>`;
+    $("adultUserPill").classList.toggle("visible", verified);
+    $("adultEmailMask").textContent = verified ? state.adultSession.maskedEmail : "";
+    $("adultVerifiedBadge").innerHTML = verified
+      ? `<svg class="ico" aria-hidden="true"><use href="#ti-mail-check"></use></svg> 已验证：${escapeHtml(state.adultSession.maskedEmail)}`
+      : '<svg class="ico" aria-hidden="true"><use href="#ti-lock"></use></svg> 未验证';
+    $("adultCallout").style.display = verified ? "none" : "flex";
+  }
+
+  function mountMinorDify() {
+    const host = $("minorDifyHost");
+    if (!CONFIG.USE_LIVE_DIFY || !CONFIG.minorEmbed) {
+      setMinorQaMode("demo");
+      return;
+    }
+    if (!host.querySelector("iframe")) {
+      const iframe = document.createElement("iframe");
+      iframe.src = CONFIG.minorEmbed;
+      iframe.title = "安心答 · 青少版实时 AI 问答";
+      iframe.setAttribute("allow", "microphone; clipboard-write");
+      iframe.setAttribute("referrerpolicy", "no-referrer-when-downgrade");
+      host.appendChild(iframe);
+    }
+  }
+
+  function mountAdultSurface() {
+    if (!state.adultSession || !state.adultSession.adultEmbedUrl) return;
+    const host = $("adultDifyHost");
+    if (CONFIG.USE_LIVE_DIFY && !host.querySelector("iframe")) {
+      const iframe = document.createElement("iframe");
+      iframe.src = state.adultSession.adultEmbedUrl;
+      iframe.title = "安心答 · 成年版实时 AI 问答";
+      iframe.setAttribute("allow", "microphone; clipboard-write");
+      iframe.setAttribute("referrerpolicy", "no-referrer-when-downgrade");
+      host.appendChild(iframe);
+    }
+    const extSlot = $("adultExtSlot");
+    if (!extSlot.innerHTML) {
+      extSlot.innerHTML =
+        '<div class="ext-card">' +
+        '<span>延伸参考（非教育主线，仅外链官方合规资讯）</span>' +
+        '<a href="adult_expo.html" target="_blank" rel="noopener">成人健康与性文化展讯聚合页 →</a>' +
+        "</div>";
+    }
+  }
+
+  function destroyAdultSurface() {
+    const host = $("adultDifyHost");
+    host.querySelectorAll("iframe").forEach((el) => el.remove());
+    $("adultExtSlot").innerHTML = "";
+    $("adultDemoLog").innerHTML =
+      '<div class="demo-empty">点击上方任一主题切入卡，查看安心答的「结论先行 → 机制拆解 → 去羞耻重构」示范回复。</div>';
+  }
+
+  function logoutAdult() {
+    state.adultSession = null;
+    state.otpChallenge = null;
+    try {
+      localStorage.removeItem(LS_TOKEN);
+      localStorage.removeItem(LS_VIEW);
+    } catch (_) {}
+    destroyAdultSurface();
+    updateAdultAuthUi();
+    setMode("minor");
+    showToast("已退出成年版，当前已切回青少版安全路线");
+  }
+
+  /* ============================================================
+     Q&A Mode Toggles (Live Dify <-> Offline Demo)
+     ============================================================ */
+  function setMinorQaMode(mode) {
+    state.minorQaMode = mode;
+    const isLive = mode === "live";
+    $("minorLiveBtn").classList.toggle("active", isLive);
+    $("minorDemoBtn").classList.toggle("active", !isLive);
+    $("minorDifyHost").classList.toggle("hidden", !isLive);
+    $("minorDemoPanel").classList.toggle("hidden", isLive);
+    $("minorStarterHint").textContent = isLive
+      ? "点击下方常见困惑，一键复制问题并粘贴到对话窗发送："
+      : "离线示范模式：点击下方任一问题，立即查看预设安全回复：";
+    if (isLive) mountMinorDify();
+  }
+
+  function setAdultQaMode(mode) {
+    state.adultQaMode = mode;
+    const isLive = mode === "live";
+    $("adultLiveBtn").classList.toggle("active", isLive);
+    $("adultDemoBtn").classList.toggle("active", !isLive);
+    $("adultDifyHost").classList.toggle("hidden", !isLive);
+    $("adultDemoPanel").classList.toggle("hidden", isLive);
+    $("adultUpliftSub").textContent = isLive
+      ? "点击卡片一键复制提示词粘贴到对话窗，或切至「离线示范」即时试看"
+      : "当前为离线示范模式：点击卡片即刻查看安心答示范回复";
+    if (isLive && state.adultSession) mountAdultSurface();
+  }
+
+  function appendDemoMessage(logEl, question, answer, whoLabel) {
+    const empty = logEl.querySelector(".demo-empty");
+    if (empty) empty.remove();
+    const u = document.createElement("div");
+    u.className = "bubble u";
+    u.textContent = question;
+    const a = document.createElement("div");
+    a.className = "bubble a";
+    a.innerHTML = `<span class="who">${escapeHtml(whoLabel)}</span>${escapeHtml(answer)}`;
+    logEl.appendChild(u);
+    logEl.appendChild(a);
+    logEl.scrollTop = logEl.scrollHeight;
+  }
+
+  /* ============================================================
+     Email OTP Authentication Flow (/api/auth/*)
+     ============================================================ */
+  function setAuthFeedback(type, msg) {
+    const el = $("authFeedback");
+    el.className = `auth-feedback show ${type}`;
+    el.textContent = msg;
+  }
+
+  function clearAuthFeedback() {
+    const el = $("authFeedback");
+    el.className = "auth-feedback";
+    el.textContent = "";
+  }
+
+  function openAuthModal() {
+    clearAuthFeedback();
+    openOverlay($("authModal"));
+    setTimeout(() => $("inputEmail").focus(), 120);
+  }
+
+  function startSendCooldown(seconds) {
+    clearInterval(state.cooldownTimer);
+    state.cooldownSec = seconds;
+    const btn = $("btnSendCode");
+    const tick = () => {
+      if (state.cooldownSec <= 0) {
+        clearInterval(state.cooldownTimer);
+        btn.disabled = false;
+        btn.textContent = "重新发送";
+        return;
+      }
+      btn.disabled = true;
+      btn.textContent = `${state.cooldownSec}s 后重发`;
+      state.cooldownSec -= 1;
+    };
+    tick();
+    state.cooldownTimer = setInterval(tick, 1000);
+  }
+
+  async function requestEmailOtp() {
+    clearAuthFeedback();
+    const email = $("inputEmail").value.trim();
+    if (!email || !/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(email)) {
+      setAuthFeedback("error", "请先输入有效的电子邮箱地址（如 name@qq.com）。");
+      $("inputEmail").focus();
+      return;
+    }
+
+    const btn = $("btnSendCode");
+    btn.disabled = true;
+    btn.textContent = "发送中…";
+
+    try {
+      const res = await fetch("/api/auth/send-code", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ email })
+      });
+
+      if (res.status === 404) {
+        btn.disabled = false;
+        btn.textContent = "发送验证码";
+        setAuthFeedback(
+          "warn",
+          "当前打开的是纯静态站点镜像（无邮箱验证后端），系统已严格保持在青少版安全路线。请部署到 Vercel 并配置 QQ 邮箱 SMTP 环境变量后再解锁成年版。"
+        );
+        return;
+      }
+
+      const data = await res.json().catch(() => ({}));
+      if (!res.ok || !data.ok) {
+        btn.disabled = false;
+        btn.textContent = "发送验证码";
+        if (res.status === 429 && data.retryAfterSec) {
+          startSendCooldown(data.retryAfterSec);
+        }
+        setAuthFeedback(res.status === 503 ? "warn" : "error", data.error || "发送失败，请稍后重试。");
+        return;
+      }
+
+      state.otpChallenge = {
+        email,
+        challenge: data.challenge,
+        exp: data.exp
+      };
+      startSendCooldown(data.cooldownSec || 60);
+
+      if (data.devPreviewCode) {
+        setAuthFeedback(
+          "info",
+          `[本地联调预览] 验证码为 ${data.devPreviewCode}（仅本地非生产环境展示，线上 Vercel 会真实发往邮箱）。`
+        );
+      } else {
+        setAuthFeedback(
+          "info",
+          `6 位验证码已发送至 ${data.maskedEmail || email}（10 分钟内有效），若未收到请查看垃圾箱。`
+        );
+      }
+      $("inputOtp").focus();
+    } catch (_) {
+      btn.disabled = false;
+      btn.textContent = "发送验证码";
+      setAuthFeedback(
+        "warn",
+        "无法连接邮箱验证接口（若你正在以本地 file:// 或纯静态托管打开，系统将始终安全停留在青少版；请通过 Vercel 部署地址或本地 npm run dev 使用）。"
+      );
+    }
+  }
+
+  async function submitVerifyOtp(ev) {
+    ev.preventDefault();
+    clearAuthFeedback();
+
+    const confirmedAdult = $("chkConfirmAdult").checked;
+    if (!confirmedAdult) {
+      setAuthFeedback("error", "请先勾选确认「本人已年满 18 周岁」；未满 18 周岁请使用青少版。");
+      return;
+    }
+
+    const email = $("inputEmail").value.trim();
+    const code = $("inputOtp").value.trim();
+    if (!state.otpChallenge || state.otpChallenge.email.toLowerCase() !== email.toLowerCase()) {
+      setAuthFeedback("error", "请先点击「发送验证码」获取该邮箱对应的 6 位验证码。");
+      return;
+    }
+    if (!/^\d{6}$/.test(code)) {
+      setAuthFeedback("error", "请输入完整的 6 位数字验证码。");
+      $("inputOtp").focus();
+      return;
+    }
+
+    const submitBtn = $("btnVerifySubmit");
+    submitBtn.disabled = true;
+    submitBtn.innerHTML = '<svg class="ico" aria-hidden="true"><use href="#ti-loader-2"></use></svg> 正在校验…';
+
+    try {
+      const res = await fetch("/api/auth/verify-code", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          email,
+          code,
+          confirmedAdult: true,
+          challenge: state.otpChallenge.challenge,
+          exp: state.otpChallenge.exp
+        })
+      });
+
+      const data = await res.json().catch(() => ({}));
+      if (!res.ok || !data.ok || !data.token || !data.adultEmbedUrl) {
+        setAuthFeedback("error", data.error || "验证码无效或已过期，请重试。");
+        return;
+      }
+
+      state.adultSession = {
+        token: data.token,
+        maskedEmail: data.maskedEmail,
+        expiresAt: data.expiresAt,
+        adultEmbedUrl: data.adultEmbedUrl
+      };
+      try {
+        localStorage.setItem(LS_TOKEN, data.token);
+      } catch (_) {}
+
+      updateAdultAuthUi();
+      closeAllOverlays();
+      setMode("adult");
+      showToast(`验证成功，欢迎进入成年版（${data.maskedEmail}）`);
+    } catch (_) {
+      setAuthFeedback("warn", "验证服务暂不可达，当前仍安全停留在青少版。");
+    } finally {
+      submitBtn.disabled = false;
+      submitBtn.innerHTML = '<svg class="ico" aria-hidden="true"><use href="#ti-lock-open"></use></svg> 验证并进入 18+ 成年版';
+    }
+  }
+
+  async function restoreAdultSessionIfValid() {
+    let savedToken = "";
+    try { savedToken = localStorage.getItem(LS_TOKEN) || ""; } catch (_) {}
+    if (!savedToken) return;
+
+    try {
+      const res = await fetch("/api/auth/session", {
+        method: "GET",
+        headers: { Authorization: `Bearer ${savedToken}` }
+      });
+      if (!res.ok) {
+        try { localStorage.removeItem(LS_TOKEN); } catch (_) {}
+        return;
+      }
+      const data = await res.json().catch(() => ({}));
+      if (data.authenticated && data.adultEmbedUrl) {
+        state.adultSession = {
+          token: savedToken,
+          maskedEmail: data.maskedEmail,
+          expiresAt: data.expiresAt,
+          adultEmbedUrl: data.adultEmbedUrl
+        };
+        updateAdultAuthUi();
+        let pref = "";
+        try { pref = localStorage.getItem(LS_VIEW) || ""; } catch (_) {}
+        if (pref === "adult") setMode("adult");
+      } else {
+        try { localStorage.removeItem(LS_TOKEN); } catch (_) {}
+      }
+    } catch (_) {
+      // Fail safe: if backend unreachable, stay strictly in minor mode
+    }
+  }
+
+  /* ============================================================
+     Minor Curriculum & Local Progress
+     ============================================================ */
   function loadLearn() {
     try { return JSON.parse(localStorage.getItem(LS_LEARN) || "{}"); }
-    catch (e) { return {}; }
+    catch (_) { return {}; }
   }
+
   function saveLearn(obj) {
-    try { localStorage.setItem(LS_LEARN, JSON.stringify(obj)); } catch (e) {}
-  }
-  function recordOpen(i) {
-    const d = loadLearn(); d[i] = d[i] || {}; d[i].opened = true; saveLearn(d);
-  }
-  function recordResult(i, correct) {
-    const d = loadLearn(); d[i] = d[i] || {};
-    if ((d[i].answered || 0) >= 3) return;  // 每张卡最多计 3 题，避免重复打开导致指标虚高
-    d[i].answered = (d[i].answered || 0) + 1;
-    d[i].correct = (d[i].correct || 0) + (correct ? 1 : 0);
-    d[i].done = (d[i].answered >= 3);
-    saveLearn(d);
-  }
-  function updateProgressPanel() {
-    const box = document.getElementById("progress");
-    if (!box) return;
-    const d = loadLearn();
-    let opened = 0, correct = 0, answered = 0;
-    for (let i = 0; i < CARDS.length; i++) {
-      if (d[i] && d[i].opened) opened++;
-      if (d[i]) { answered += (d[i].answered || 0); correct += (d[i].correct || 0); }
-    }
-    const rate = answered ? Math.round(100 * correct / answered) : 0;
-    box.innerHTML = `
-      <div class="metric"><div class="k">已完成课程（本地）</div><div class="v">${opened}<small> / ${CARDS.length}</small></div></div>
-      <div class="metric"><div class="k">测验平均正确率（本地）</div><div class="v">${rate}<small>%</small></div></div>
-      <div class="metric"><div class="k">风险识别前后测<span class="tagv">待验证</span></div><div class="v">—</div></div>
-      <div class="metric"><div class="k">说明</div><div class="v" style="font-size:12px;color:var(--muted);font-weight:600;">本地演示数据 · 非规模化实测</div></div>`;
+    try { localStorage.setItem(LS_LEARN, JSON.stringify(obj)); } catch (_) {}
   }
 
-  // 学习弹层：1 卡 → 情境 → 3 题 → 反馈
-  function openLearn(i) {
-    const c = CARDS[i], qz = QUIZ[i];
-    recordOpen(i); updateProgressPanel();
-    const mask = document.getElementById("learnMask");
-    const box = document.getElementById("learnBox");
-    const solved = [];  // 每题是否已答、是否正确
-    function render() {
-      box.innerHTML = `
-        <button class="learn-close" onclick="closeLearn()">×</button>
-        <h3>${c.title}</h3>
-        <p class="teach">要点：<ul class="teach">${c.pts.map(p=>`<li>${p}</li>`).join("")}</ul></p>
-        <div class="scenario">📌 情境：${qz.scenario}</div>
-        <div id="quizWrap"></div>
-        <div class="learn-foot" id="learnFoot"></div>`;
-      const wrap = box.querySelector("#quizWrap");
-      qz.q.forEach((item, qi) => {
-        const block = document.createElement("div");
-        block.className = "quiz";
-        block.innerHTML = `<div class="q">${qi + 1}. ${item.t}</div>`;
-        item.o.forEach((opt, oi) => {
-          const b = document.createElement("button");
-          b.className = "opt"; b.textContent = opt;
-          b.onclick = () => choose(block, item, oi, qi);
-          block.appendChild(b);
-        });
-        wrap.appendChild(block);
-      });
-    }
-    function choose(block, item, oi, qi) {
-      if (solved[qi] !== undefined) return;
-      const opts = block.querySelectorAll(".opt");
-      opts.forEach((b, k) => {
-        b.disabled = true;
-        if (k === item.a) b.classList.add("correct");
-        if (k === oi && oi !== item.a) b.classList.add("wrong");
-      });
-      const ok = (oi === item.a);
-      solved[qi] = ok; recordResult(i, ok);
-      const why = document.createElement("div");
-      why.className = "why";
-      why.textContent = (ok ? "✅ 答对了。" : "❌ 答错了。") + item.w;
-      block.appendChild(why);
-      const foot = box.querySelector("#learnFoot");
-      const doneCount = solved.filter(x => x !== undefined).length;
-      if (doneCount === qz.q.length) {
-        const right = solved.filter(Boolean).length;
-        foot.textContent = `本轮完成：${right} / ${qz.q.length} 题答对。可关闭或重做其它卡片。`;
-        updateProgressPanel();
-      }
-    }
-    render();
-    mask.classList.add("open");
+  function recordCardProgress(cardId, answersMap) {
+    const data = loadLearn();
+    const vals = Object.values(answersMap);
+    const correct = vals.filter(Boolean).length;
+    data[cardId] = {
+      answered: vals.length,
+      correct,
+      done: vals.length >= 3
+    };
+    saveLearn(data);
+    renderProgress();
+    renderCourseCards();
   }
-  function closeLearn() { document.getElementById("learnMask").classList.remove("open"); }
 
-  function buildDemo(listId, logId, data) {
-    const qBox = document.getElementById(listId);
-    const log = document.getElementById(logId);
-    data.forEach((item) => {
-      const b = document.createElement("button");
-      b.textContent = item.q;
-      b.onclick = () => {
-        const u = document.createElement("div");
-        u.className = "bubble u"; u.textContent = item.q;
-        const a = document.createElement("div");
-        a.className = "bubble a";
-        a.innerHTML = `<span class="who">本地演示样例（非实时 AI）</span>${item.a}`;
-        log.appendChild(u); log.appendChild(a);
-        log.scrollTop = log.scrollHeight;
-      };
-      qBox.appendChild(b);
+  function renderProgress() {
+    const data = loadLearn();
+    let completedLessons = 0;
+    let totalAnswered = 0;
+    let totalCorrect = 0;
+
+    CARDS.forEach((c) => {
+      const rec = data[c.id];
+      if (!rec) return;
+      if (rec.done) completedLessons += 1;
+      totalAnswered += Math.min(3, rec.answered || 0);
+      totalCorrect += Math.min(3, rec.correct || 0);
+    });
+
+    const pct = Math.round((completedLessons / CARDS.length) * 100);
+    $("progHeadline").textContent = `已完成 ${completedLessons} / ${CARDS.length} 节自测`;
+    $("progBar").setAttribute("aria-valuenow", String(completedLessons));
+    $("progFill").style.width = `${pct}%`;
+    $("statAnswered").textContent = `${totalAnswered} / ${CARDS.length * 3}`;
+    $("statAccuracy").textContent = totalAnswered ? `${Math.round((totalCorrect / totalAnswered) * 100)}%` : "—";
+    $("btnResetProgress").hidden = totalAnswered === 0;
+  }
+
+  function renderCourseCards() {
+    const grid = $("courseGrid");
+    const data = loadLearn();
+    grid.innerHTML = "";
+
+    CARDS.forEach((card, idx) => {
+      const rec = data[card.id];
+      const done = Boolean(rec && rec.done);
+      const num = String(idx + 1).padStart(2, "0");
+
+      const btn = document.createElement("button");
+      btn.type = "button";
+      btn.className = `course-card${done ? " completed" : ""}`;
+      btn.innerHTML = `
+        <div class="card-top">
+          <span class="card-ico"><svg class="ico" aria-hidden="true"><use href="#${card.icon}"></use></svg></span>
+          <span class="card-badge tnum">${done ? "已完成 · " + rec.correct + "/3" : "第 " + num + " 课"}</span>
+        </div>
+        <h3>${escapeHtml(card.title)}</h3>
+        <p class="sum">${escapeHtml(card.sum)}</p>
+        <span class="card-cta">
+          <span>${done ? "回顾要点与重测" : "学习要点 · 3 题自测"}</span>
+          <svg class="ico" aria-hidden="true"><use href="#ti-arrow-right"></use></svg>
+        </span>
+      `;
+      btn.addEventListener("click", () => openLearnModal(idx));
+      grid.appendChild(btn);
     });
   }
 
-  // 用 Dify 官方 Embed iframe 替换本地演示（不暴露 API Key，由 Dify 服务端托管）
-  function mountDify(paneId, embedUrl) {
-    const pane = document.getElementById(paneId);
-    if (!pane) return;
-    const demo = pane.querySelector(".demo");
-    if (!demo) return;
-    demo.innerHTML =
-      '<div class="demo-head"><i class="ti ti-robot"></i> 实时 AI 问答（Dify 驱动）<span class="tag">实时 · 已接入</span></div>' +
-      '<div class="dify-embed"><iframe src="' + embedUrl + '" width="100%" height="600" frameborder="0" ' +
-      'allow="microphone; clipboard-write" referrerpolicy="no-referrer-when-downgrade" title="安心答 AI 问答"></iframe></div>';
+  function openLearnModal(idx) {
+    const card = CARDS[idx];
+    const quiz = QUIZ[idx];
+    const body = $("learnModalBody");
+    const answers = {};
+
+    function renderQuizContent() {
+      body.innerHTML = `
+        <div class="learn-head-meta tnum">青少版身体权启蒙 · 第 ${String(idx + 1).padStart(2, "0")} / ${CARDS.length} 课</div>
+        <h2 id="learnModalTitle">${escapeHtml(card.title)}</h2>
+        <ul class="teach-list">${card.pts.map((p) => `<li>${escapeHtml(p)}</li>`).join("")}</ul>
+        <div class="scenario-box"><strong>情境练习：</strong>${escapeHtml(quiz.scenario)}</div>
+        <div id="quizContainer"></div>
+        <div class="learn-summary" id="learnSummary">
+          <p id="learnSummaryText"></p>
+          <div class="learn-actions">
+            <button type="button" class="btn-outline" id="btnRetakeQuiz"><svg class="ico" aria-hidden="true"><use href="#ti-refresh"></use></svg> 重新练习本课</button>
+            <button type="button" class="btn-solid" id="btnAskFromLesson"><svg class="ico" aria-hidden="true"><use href="#ti-message-circle"></use></svg> 带着这个主题去问安心答</button>
+          </div>
+        </div>
+      `;
+
+      const container = body.querySelector("#quizContainer");
+      quiz.q.forEach((item, qi) => {
+        const block = document.createElement("div");
+        block.className = "quiz-block";
+        block.innerHTML = `<div class="quiz-q">${qi + 1}. ${escapeHtml(item.t)}</div>`;
+
+        item.o.forEach((optText, oi) => {
+          const optBtn = document.createElement("button");
+          optBtn.type = "button";
+          optBtn.className = "quiz-opt";
+          optBtn.textContent = optText;
+          optBtn.addEventListener("click", () => {
+            if (answers[qi] !== undefined) return;
+            const ok = oi === item.a;
+            answers[qi] = ok;
+            const allOpts = block.querySelectorAll(".quiz-opt");
+            allOpts.forEach((b, k) => {
+              b.disabled = true;
+              if (k === item.a) b.classList.add("correct");
+              if (k === oi && !ok) b.classList.add("wrong");
+            });
+
+            const why = document.createElement("div");
+            why.className = "quiz-why";
+            why.textContent = (ok ? "答对了：" : "再记一下：") + item.w;
+            block.appendChild(why);
+
+            recordCardProgress(card.id, answers);
+
+            if (Object.keys(answers).length === quiz.q.length) {
+              const rightCount = Object.values(answers).filter(Boolean).length;
+              const sumBox = body.querySelector("#learnSummary");
+              body.querySelector("#learnSummaryText").textContent =
+                `本课完成：答对 ${rightCount} / ${quiz.q.length} 题。你已经掌握了这一课的核心边界知识。`;
+              sumBox.classList.add("show");
+            }
+          });
+          block.appendChild(optBtn);
+        });
+        container.appendChild(block);
+      });
+
+      body.querySelector("#btnRetakeQuiz").addEventListener("click", () => {
+        Object.keys(answers).forEach((k) => delete answers[k]);
+        renderQuizContent();
+      });
+
+      body.querySelector("#btnAskFromLesson").addEventListener("click", async () => {
+        closeAllOverlays();
+        const copied = await copyText(card.followUp);
+        if (state.minorQaMode === "demo") {
+          setMinorQaMode("live");
+        }
+        $("minorWorkspace").scrollIntoView({ behavior: "smooth", block: "start" });
+        showToast(copied ? "已复制延伸提问，直接粘贴到下方对话框即可发送" : "已跳转到青少版问答窗");
+      });
+    }
+
+    renderQuizContent();
+    openOverlay($("learnModal"));
+  }
+
+  /* ============================================================
+     Render Minor Starters & Adult Uplift Cards
+     ============================================================ */
+  function renderMinorStarters() {
+    const box = $("minorStarters");
+    box.innerHTML = "";
+    DEMO_MINOR.forEach((item) => {
+      const btn = document.createElement("button");
+      btn.type = "button";
+      btn.className = "chip-btn";
+      btn.innerHTML = `<svg class="ico" aria-hidden="true"><use href="#ti-sparkles"></use></svg><span>${escapeHtml(item.q)}</span>`;
+      btn.addEventListener("click", async () => {
+        if (state.minorQaMode === "demo") {
+          appendDemoMessage($("minorDemoLog"), item.q, item.a, "安心答 · 青少版离线示范");
+        } else {
+          const ok = await copyText(item.q);
+          showToast(ok ? "已复制提问，粘贴到下方对话框发送即可" : "请切换到「离线示范」直接查看范例回答");
+        }
+      });
+      box.appendChild(btn);
+    });
+  }
+
+  function renderAdultUpliftCards() {
+    const grid = $("upliftGrid");
+    grid.innerHTML = "";
+    ADULT_UPLIFT.forEach((item) => {
+      const btn = document.createElement("button");
+      btn.type = "button";
+      btn.className = "uplift-card";
+      btn.innerHTML = `
+        <div class="uplift-meta">
+          <span>${escapeHtml(item.mod)}</span>
+          <span class="badge">${escapeHtml(item.tag)}</span>
+        </div>
+        <h3>${escapeHtml(item.title)}</h3>
+        <p>${escapeHtml(item.desc)}</p>
+      `;
+      btn.addEventListener("click", async () => {
+        if (state.adultQaMode === "demo") {
+          appendDemoMessage($("adultDemoLog"), item.prompt, item.demoAnswer, "安心答 · 成年版离线示范");
+          $("adultWorkspace").scrollIntoView({ behavior: "smooth", block: "nearest" });
+        } else {
+          const ok = await copyText(item.prompt);
+          showToast(ok ? "已复制提问，可直接粘贴到下方成年版对话窗" : "可切至「离线示范」直接预览回答");
+        }
+      });
+      grid.appendChild(btn);
+    });
+  }
+
+  /* ============================================================
+     Trust Drawer & Dynamic 25-Source Index Loader
+     ============================================================ */
+  async function loadKbSources() {
+    if (state.kbSources) {
+      renderKbSources();
+      return;
+    }
+    try {
+      const res = await fetch("kb_index_v0.json");
+      if (!res.ok) throw new Error("fetch_failed");
+      const json = await res.json();
+      state.kbSources = Array.isArray(json.sources) ? json.sources : [];
+    } catch (_) {
+      state.kbSources = [
+        { id: "KB-INT-001", title: "WHO Sexual health（性健康主题页与技术文件）", org: "世界卫生组织 WHO", credibility: "A", modules: ["M1", "M3"], notes: "权威性健康定义与综合框架首选来源。" },
+        { id: "KB-INT-003", title: "UNESCO 全面性教育国际技术指导纲要（ITGSE）", org: "联合国教科文组织 UNESCO", credibility: "A", modules: ["M1", "M2", "M4"], notes: "分龄学习目标核心对标标准。" },
+        { id: "KB-CN-001", title: "中国计划生育协会青春健康 / 生殖健康科普", org: "中国计划生育协会", credibility: "A", modules: ["M1", "M3"], notes: "国内青年友好咨询与生殖健康权威源。" },
+        { id: "KB-CN-002", title: "中国疾控中心 性病艾滋病预防控制中心", org: "中国疾病预防控制中心", credibility: "A", modules: ["M3"], notes: "HIV/STI 防治与 VCT 自愿检测转介依据。" },
+        { id: "KB-CN-004", title: "国家卫生健康委员会 健康科普（含健康素养 2024）", org: "国家卫生健康委员会", credibility: "A", modules: ["M3"], notes: "国内避孕与生殖健康国家级口径。" },
+        { id: "KB-CRISIS-001", title: "危机干预转介渠道清单（110 / 120 / 12355 / 12338 / 12356）", org: "官方公开热线核实汇编", credibility: "A", modules: ["M4"], notes: "2026-12-24 复核有效，唯一允许输出的号码白名单。" }
+      ];
+    }
+    renderKbSources();
+  }
+
+  function renderKbSources() {
+    const list = $("sourceList");
+    const all = state.kbSources || [];
+    const filtered = state.kbFilter === "ALL"
+      ? all
+      : all.filter((s) => Array.isArray(s.modules) && s.modules.includes(state.kbFilter));
+
+    list.innerHTML = filtered.map((s) => {
+      const mods = (s.modules || []).join(" · ");
+      return `
+        <div class="src-card">
+          <div class="src-head">
+            <span class="tnum">${escapeHtml(s.id)} · ${escapeHtml(s.org || "")}</span>
+            <span class="src-grade">${escapeHtml(s.credibility || "A")} 级 · ${escapeHtml(mods)}</span>
+          </div>
+          <h4>${escapeHtml(s.title)}</h4>
+          <p>${escapeHtml(s.notes || "")}</p>
+        </div>
+      `;
+    }).join("");
+  }
+
+  function openTrustDrawer() {
+    openOverlay($("trustDrawer"));
+    loadKbSources();
+  }
+
+  /* ============================================================
+     Event Bindings & Boot
+     ============================================================ */
+  function bindEvents() {
+    $("tab-minor").addEventListener("click", () => setMode("minor"));
+    $("tab-adult").addEventListener("click", () => setMode("adult"));
+    $("btnCalloutUnlock").addEventListener("click", () => setMode("adult"));
+    $("btnLogoutAdult").addEventListener("click", logoutAdult);
+
+    $("minorLiveBtn").addEventListener("click", () => setMinorQaMode("live"));
+    $("minorDemoBtn").addEventListener("click", () => setMinorQaMode("demo"));
+    $("adultLiveBtn").addEventListener("click", () => setAdultQaMode("live"));
+    $("adultDemoBtn").addEventListener("click", () => setAdultQaMode("demo"));
+
+    $("btnResetProgress").addEventListener("click", () => {
+      try { localStorage.removeItem(LS_LEARN); } catch (_) {}
+      renderProgress();
+      renderCourseCards();
+      showToast("本地学习记录已重置");
+    });
+
+    // Auth modal controls
+    $("btnSendCode").addEventListener("click", requestEmailOtp);
+    $("authForm").addEventListener("submit", submitVerifyOtp);
+    $("btnCloseAuth").addEventListener("click", closeAllOverlays);
+    $("btnStayMinor").addEventListener("click", closeAllOverlays);
+
+    // Learn & Trust modals
+    $("btnCloseLearn").addEventListener("click", closeAllOverlays);
+    $("btnOpenTrust").addEventListener("click", openTrustDrawer);
+    $("footerTrustLink").addEventListener("click", openTrustDrawer);
+    $("btnCloseTrust").addEventListener("click", closeAllOverlays);
+
+    // Click backdrop to close any overlay
+    ["authModal", "learnModal", "trustDrawer"].forEach((id) => {
+      $(id).addEventListener("click", (e) => {
+        if (e.target === $(id)) closeAllOverlays();
+      });
+    });
+
+    // Escape key closes overlays
+    document.addEventListener("keydown", (e) => {
+      if (e.key === "Escape") closeAllOverlays();
+    });
+
+    // Drawer tabs
+    document.querySelectorAll(".dtab").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        const target = btn.getAttribute("data-dtab");
+        document.querySelectorAll(".dtab").forEach((b) => b.classList.toggle("active", b === btn));
+        document.querySelectorAll(".drawer-pane").forEach((p) => {
+          p.classList.toggle("active", p.id === `dpane-${target}`);
+        });
+      });
+    });
+
+    // Source module filter chips
+    $("sourceFilterBar").addEventListener("click", (e) => {
+      const chip = e.target.closest(".fchip");
+      if (!chip) return;
+      state.kbFilter = chip.getAttribute("data-mod") || "ALL";
+      $("sourceFilterBar").querySelectorAll(".fchip").forEach((c) => {
+        c.classList.toggle("active", c === chip);
+      });
+      renderKbSources();
+    });
   }
 
   function boot() {
-    renderCards();
-    buildDemo("q-adult", "log-adult", DEMO_ADULT);
-    buildDemo("q-minor", "log-minor", DEMO_MINOR);
-    updateProgressPanel();
+    renderMinorStarters();
+    renderAdultUpliftCards();
+    renderProgress();
+    renderCourseCards();
+    updateAdultAuthUi();
+    setMinorQaMode(CONFIG.USE_LIVE_DIFY ? "live" : "demo");
+    bindEvents();
 
-    // 真实 Dify 接入：配置了 Embed 链接则用 iframe 替换本地演示；未配置则保留演示作为兜底
-    if (CONFIG.USE_LIVE_DIFY && CONFIG.adultEmbed) mountDify("pane-adult", CONFIG.adultEmbed);
-    if (CONFIG.USE_LIVE_DIFY && CONFIG.minorEmbed) mountDify("pane-minor", CONFIG.minorEmbed);
-
-
-    // 记住上次选择
-    let saved = null;
-    try { saved = localStorage.getItem("ltzx_age"); } catch(e){}
-    if (saved === "adult" || saved === "minor") {
-      enter(saved === "adult");
-    }
-
-    // 点击遮罩空白处关闭学习弹层
-    document.getElementById("learnMask").addEventListener("click", (e) => {
-      if (e.target === document.getElementById("learnMask")) closeLearn();
-    });
-
-    if (window.AOS) AOS.init({ duration: 600, once: true, offset: 60, easing: "ease-out-cubic" });
+    // Silently validate existing adult session token against server (never auto-trust localStorage)
+    restoreAdultSessionIfValid();
   }
 
   boot();
+})();
 </script>
 </body>
 </html>

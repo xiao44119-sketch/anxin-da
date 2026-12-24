@@ -6,8 +6,13 @@ __pycache__/
 # Local secrets / keys (never commit)
 .env
 .env.local
+.env.*.local
 *.env
 **/secrets.json
+
+# Node / Vercel
+node_modules/
+.vercel/
 
 # OS / editor
 .DS_Store
