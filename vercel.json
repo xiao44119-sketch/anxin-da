@@ -2,8 +2,12 @@
   "$schema": "https://openapi.vercel.sh/vercel.json",
   "fluid": true,
   "functions": {
-    "api/**/*.js": {
+    "api/auth/*.js": {
       "excludeFiles": "{tests/**,scores/**,report_assets/**,kb_adult_uploads/**,kb_minor_uploads/**,*.pdf,*.pptx}"
+    },
+    "api/chat.js": {
+      "includeFiles": "{kb_adult_uploads/*.md,kb_minor_uploads/*.md}",
+      "excludeFiles": "{tests/**,scores/**,report_assets/**,*.pdf,*.pptx}"
     }
   },
   "headers": [

@@ -611,51 +611,105 @@
     color: #8a5b0c;
   }
 
-  .dify-tip-bar button {
-    border: 1.5px solid #e7b952;
+  /* Native Streaming Chat Panel (Replaces Dify Iframe) */
+  .live-chat-panel {
+    display: flex;
+    flex-direction: column;
+    background: var(--surface);
+  }
+  .live-chat-panel.hidden { display: none; }
+
+  .chat-log {
+    padding: 16px 18px;
+    min-height: 260px;
+    max-height: 460px;
+    overflow-y: auto;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    background: var(--surface-subtle);
+  }
+
+  .chat-sources {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 5px;
+    margin-top: 8px;
+    padding-top: 7px;
+    border-top: 1px dashed var(--brand-soft);
+  }
+
+  .src-pill {
+    font-size: 11px;
+    font-weight: 700;
+    color: var(--brand-deep);
+    background: var(--surface);
+    border: 1px solid var(--brand-soft);
+    padding: 2px 8px;
+    border-radius: 999px;
+  }
+
+  .chat-composer {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 12px 16px;
+    background: var(--surface);
+    border-top: 2px solid var(--line);
+  }
+
+  .chat-input {
+    flex: 1 1 auto;
+    min-width: 0;
+    padding: 10px 14px;
+    border-radius: 999px;
+    border: 2px solid var(--line-strong);
+    background: var(--surface-subtle);
+    color: var(--ink);
+    font-size: 14px;
+    font-weight: 500;
+    transition: border-color 0.16s var(--ease-out), background-color 0.16s var(--ease-out);
+  }
+
+  .chat-input:focus {
+    outline: none;
+    border-color: var(--brand);
     background: #ffffff;
-    color: #8a5b0c;
-    font-size: 12px;
+  }
+
+  .chat-send-btn {
+    flex: 0 0 auto;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 5px;
+    padding: 10px 18px;
+    border-radius: 999px;
+    border: none;
+    border-bottom: 3.5px solid var(--brand-edge);
+    background: var(--brand);
+    color: #ffffff;
+    font-size: 13.5px;
     font-weight: 800;
-    padding: 3px 10px;
+    cursor: pointer;
+    white-space: nowrap;
+    transition: transform 0.12s var(--ease-out), opacity 0.16s var(--ease-out);
+  }
+  .chat-send-btn:active:not(:disabled) { transform: translateY(2px); }
+  .chat-send-btn:disabled { opacity: 0.55; cursor: not-allowed; }
+
+  .chat-clear-btn {
+    flex: 0 0 auto;
+    border: 1.5px solid var(--line-strong);
+    background: var(--surface-subtle);
+    color: var(--muted);
+    font-size: 12px;
+    font-weight: 700;
+    padding: 5px 10px;
     border-radius: 999px;
     cursor: pointer;
     white-space: nowrap;
   }
-
-  .dify-host {
-    position: relative;
-    background: var(--surface-subtle);
-    min-height: 580px;
-  }
-
-  .dify-loading {
-    position: absolute;
-    inset: 0;
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    justify-content: center;
-    gap: 8px;
-    padding: 24px;
-    text-align: center;
-    color: var(--muted);
-    font-size: 13.5px;
-    z-index: 0;
-    pointer-events: none;
-  }
-
-  .dify-host iframe {
-    position: relative;
-    z-index: 1;
-    display: block;
-    width: 100%;
-    height: 580px;
-    border: 0;
-    background: transparent;
-  }
-
-  .dify-host.hidden { display: none; }
 
   .demo-panel {
     padding: 16px 18px 20px;
@@ -1621,7 +1675,7 @@
     .mascot-card { width: 164px; height: 164px; order: -1; }
     .uplift-grid { grid-template-columns: 1fr; }
     .hero-stage { padding: 18px 16px; }
-    .dify-host, .dify-host iframe { min-height: 520px; height: 520px; }
+    .chat-log { min-height: 220px; max-height: 400px; }
   }
 
   @media (max-width: 560px) {
@@ -1776,40 +1830,44 @@
       </div>
     </div>
 
-    <!-- Minor Q&A Workspace -->
+    <!-- Minor Q&A Workspace (Native Streaming /api/chat) -->
     <div class="workspace" id="minorWorkspace">
       <div class="workspace-head">
         <div class="workspace-title">
           <img class="mini-ava" src="assets/avatar-chat.jpg" alt="" />
           <span>找安心小芽聊一聊</span>
         </div>
+        <button type="button" class="chat-clear-btn" id="btnClearMinorChat" title="清空当前对话">清空对话</button>
         <div class="seg-toggle" role="group" aria-label="青少版问答模式">
           <button type="button" class="seg-btn active" id="minorLiveBtn">实时 AI</button>
-          <button type="button" class="seg-btn" id="minorDemoBtn">萌趣示范</button>
+          <button type="button" class="seg-btn" id="minorDemoBtn">离线示范</button>
         </div>
       </div>
 
       <div class="starter-bar">
         <div class="starter-label">
-          <span id="minorStarterHint">不知道怎么开口？点下面任意小泡泡复制提问（或在「萌趣示范」里立刻看回答）：</span>
+          <span id="minorStarterHint">点下面任意常见困惑，直接发送给安心小芽提问：</span>
         </div>
         <div class="starter-chips" id="minorStarters"></div>
       </div>
 
-      <div class="dify-tip-bar" id="minorDifyTip">
-        <span>提示：实时 AI 由 Dify 托管，若遇到 402 / quota 提示，可一键切到「萌趣示范」体验内置精选问答。</span>
-        <button type="button" id="btnQuickMinorDemo">切到萌趣示范 →</button>
-      </div>
-
-      <div class="dify-host" id="minorDifyHost">
-        <div class="dify-loading">
-          <span>正在叫醒安心小芽（连接 Dify 实时问答中）…</span>
-          <span style="font-size:12px;">如果加载慢，点右上角「萌趣示范」也能马上互动</span>
-        </div>
+      <div class="live-chat-panel" id="minorLivePanel">
+        <div class="chat-log" id="minorChatLog" aria-live="polite"></div>
+        <form class="chat-composer" id="minorChatForm">
+          <input
+            type="text"
+            class="chat-input"
+            id="minorChatInput"
+            placeholder="输入你的青春期或身体边界困惑（如：早上醒来自然生理反应正常吗？）"
+            maxlength="1200"
+            autocomplete="off"
+          />
+          <button type="submit" class="chat-send-btn" id="minorSendBtn">发送</button>
+        </form>
       </div>
 
       <div class="demo-panel hidden" id="minorDemoPanel">
-        <div class="demo-notice">当前为「萌趣示范」离线互动模式（基于权威科普预设的安全范例，不耗额度、不联网）。点击上方任一气泡即可和小芽对话！</div>
+        <div class="demo-notice">当前为「离线示范」模式（基于权威科普预设的安全范例，不耗额度、不联网）。点击上方任一气泡即可立即查看回复！</div>
         <div class="demo-log" id="minorDemoLog">
           <div class="demo-empty">点一个上面的问题小气泡，看看安心小芽怎么用轻松又靠谱的方式回答吧～</div>
         </div>
@@ -1900,33 +1958,37 @@
     </div>
     <div class="uplift-grid" id="upliftGrid"></div>
 
-    <!-- Adult Q&A Workspace -->
+    <!-- Adult Q&A Workspace (Native Streaming /api/chat — Token Verified) -->
     <div class="workspace" id="adultWorkspace">
       <div class="workspace-head">
         <div class="workspace-title">
           <img class="mini-ava" src="assets/mascot-adult.jpg" alt="" />
           <span>安心答 · 成年版 AI 深度问答</span>
         </div>
+        <button type="button" class="chat-clear-btn" id="btnClearAdultChat" title="清空当前对话">清空对话</button>
         <div class="seg-toggle" role="group" aria-label="成年版问答模式">
           <button type="button" class="seg-btn active" id="adultLiveBtn">实时 AI</button>
-          <button type="button" class="seg-btn" id="adultDemoBtn">萌趣示范</button>
+          <button type="button" class="seg-btn" id="adultDemoBtn">离线示范</button>
         </div>
       </div>
 
-      <div class="dify-tip-bar" id="adultDifyTip">
-        <span>提示：实时 AI 由 Dify 托管，若遇模型额度提示，可随时点右侧切「萌趣示范」体验完整风格回复。</span>
-        <button type="button" id="btnQuickAdultDemo">切到萌趣示范 →</button>
-      </div>
-
-      <div class="dify-host" id="adultDifyHost">
-        <div class="dify-loading">
-          <span>正在连接成年版实时 AI 对话窗（Dify 托管）…</span>
-          <span style="font-size:12px;">如果加载较慢，可随时点击右上角切换「萌趣示范」体验</span>
-        </div>
+      <div class="live-chat-panel" id="adultLivePanel">
+        <div class="chat-log" id="adultChatLog" aria-live="polite"></div>
+        <form class="chat-composer" id="adultChatForm">
+          <input
+            type="text"
+            class="chat-input"
+            id="adultChatInput"
+            placeholder="聊聊亲密关系、科学避孕防病、原生家庭依恋或知情同意边界…"
+            maxlength="1200"
+            autocomplete="off"
+          />
+          <button type="submit" class="chat-send-btn" id="adultSendBtn">发送</button>
+        </form>
       </div>
 
       <div class="demo-panel hidden" id="adultDemoPanel">
-        <div class="demo-notice">当前为成年版「萌趣示范」模式（预设回答，遵循 7 条强制安全护栏，不联网）。点上方 4 张主题卡立即查看示范回复！</div>
+        <div class="demo-notice">当前为成年版「离线示范」模式（预设回答，遵循 7 条强制安全护栏，不联网）。点上方 4 张主题卡立即查看示范回复！</div>
         <div class="demo-log" id="adultDemoLog">
           <div class="demo-empty">点击上方任意一张彩色话题卡，看看安心答如何「结论先行 → 机制拆解 → 去羞耻重构」。</div>
         </div>
@@ -2107,14 +2169,9 @@
   "use strict";
 
   /* ============================================================
-     Configuration (Minor embed only — Adult embed returned ONLY
-     by verified server /api/auth/* response, never hardcoded here)
+     Configuration (Native Vercel /api/chat — TokenPony / TokenDance
+     OpenAI-compatible backend, zero external iframe dependencies)
      ============================================================ */
-  const CONFIG = {
-    USE_LIVE_DIFY: true,
-    minorEmbed: "https://udify.app/chatbot/tQPP1tApftYeKk7p"
-  };
-
   const LS_TOKEN = "ltzx_adult_token_v2";
   const LS_VIEW = "ltzx_pref_view_v2";
   const LS_LEARN = "ltzx_learn_v2";
@@ -2409,6 +2466,10 @@
     adultSession: null,
     minorQaMode: "live",
     adultQaMode: "live",
+    minorHistory: [],
+    adultHistory: [],
+    minorBusy: false,
+    adultBusy: false,
     otpChallenge: null,
     cooldownSec: 0,
     cooldownTimer: null,
@@ -2536,33 +2597,33 @@
     $("adultCallout").style.display = verified ? "none" : "flex";
   }
 
-  function mountMinorDify() {
-    const host = $("minorDifyHost");
-    if (!CONFIG.USE_LIVE_DIFY || !CONFIG.minorEmbed) {
-      setMinorQaMode("demo");
-      return;
-    }
-    if (!host.querySelector("iframe")) {
-      const iframe = document.createElement("iframe");
-      iframe.src = CONFIG.minorEmbed;
-      iframe.title = "安心答 · 青少版实时 AI 问答";
-      iframe.setAttribute("allow", "microphone; clipboard-write");
-      iframe.setAttribute("referrerpolicy", "no-referrer-when-downgrade");
-      host.appendChild(iframe);
-    }
+  function formatReplyHtml(text) {
+    return escapeHtml(text || "")
+      .replace(/\*\*(.+?)\*\*/g, "<strong>$1</strong>")
+      .replace(/\n/g, "<br>");
+  }
+
+  function resetChatPane(which) {
+    const isAdult = which === "adult";
+    if (isAdult) state.adultHistory = [];
+    else state.minorHistory = [];
+    const logEl = $(isAdult ? "adultChatLog" : "minorChatLog");
+    const avatar = isAdult ? "assets/mascot-adult.jpg" : "assets/avatar-chat.jpg";
+    const who = isAdult ? "安心答 · 成年版（权威 RAG + 社会学升维）" : "安心小芽 · 青少版（身体权与成长守护）";
+    const intro = isAdult
+      ? "你好！这里是 18+ 成年版原生对话窗，由服务端校验登录态并直连知识库 RAG 与安全护栏。你可以点击上方 4 张主题卡，或直接在下方输入任何关于性健康、避孕防病与亲密关系的困惑。"
+      : "嗨！我是安心小芽～这里直连青少版隔离知识库与安全护栏。青春期身体变化、人际边界或网络自护问题都可以直接发给我，点上方小气泡也能一键提问！";
+    logEl.innerHTML = `
+      <div class="chat-row a">
+        <img class="chat-ava" src="${avatar}" alt="" />
+        <div class="bubble a"><span class="who">${who}</span>${intro}</div>
+      </div>
+    `;
   }
 
   function mountAdultSurface() {
-    if (!state.adultSession || !state.adultSession.adultEmbedUrl) return;
-    const host = $("adultDifyHost");
-    if (CONFIG.USE_LIVE_DIFY && !host.querySelector("iframe")) {
-      const iframe = document.createElement("iframe");
-      iframe.src = state.adultSession.adultEmbedUrl;
-      iframe.title = "安心答 · 成年版实时 AI 问答";
-      iframe.setAttribute("allow", "microphone; clipboard-write");
-      iframe.setAttribute("referrerpolicy", "no-referrer-when-downgrade");
-      host.appendChild(iframe);
-    }
+    if (!state.adultSession) return;
+    if (!$("adultChatLog").children.length) resetChatPane("adult");
     const extSlot = $("adultExtSlot");
     if (!extSlot.innerHTML) {
       extSlot.innerHTML =
@@ -2574,7 +2635,8 @@
   }
 
   function destroyAdultSurface() {
-    $("adultDifyHost").querySelectorAll("iframe").forEach((el) => el.remove());
+    state.adultHistory = [];
+    $("adultChatLog").innerHTML = "";
     $("adultExtSlot").innerHTML = "";
     $("adultDemoLog").innerHTML =
       '<div class="demo-empty">点击上方任意一张彩色话题卡，看看安心答如何「结论先行 → 机制拆解 → 去羞耻重构」。</div>';
@@ -2595,20 +2657,18 @@
   }
 
   /* ============================================================
-     Q&A Mode Toggles (Live Dify <-> Cute Demo)
+     Native Streaming /api/chat Client & Mode Toggles
      ============================================================ */
   function setMinorQaMode(mode) {
     state.minorQaMode = mode;
     const isLive = mode === "live";
     $("minorLiveBtn").classList.toggle("active", isLive);
     $("minorDemoBtn").classList.toggle("active", !isLive);
-    $("minorDifyHost").classList.toggle("hidden", !isLive);
-    $("minorDifyTip").style.display = isLive ? "flex" : "none";
+    $("minorLivePanel").classList.toggle("hidden", !isLive);
     $("minorDemoPanel").classList.toggle("hidden", isLive);
     $("minorStarterHint").textContent = isLive
-      ? "不知道怎么开口？点下面任意小泡泡一键复制提问（粘贴到对话框即可发送）："
-      : "萌趣示范模式：点下面任意小泡泡，安心小芽立刻回复你！";
-    if (isLive) mountMinorDify();
+      ? "点下面任意常见困惑，直接发送给安心小芽提问："
+      : "离线示范模式：点下面任意小泡泡，立刻查看预设安全回复！";
   }
 
   function setAdultQaMode(mode) {
@@ -2616,13 +2676,156 @@
     const isLive = mode === "live";
     $("adultLiveBtn").classList.toggle("active", isLive);
     $("adultDemoBtn").classList.toggle("active", !isLive);
-    $("adultDifyHost").classList.toggle("hidden", !isLive);
-    $("adultDifyTip").style.display = isLive ? "flex" : "none";
+    $("adultLivePanel").classList.toggle("hidden", !isLive);
     $("adultDemoPanel").classList.toggle("hidden", isLive);
     $("adultUpliftSub").textContent = isLive
-      ? "点击卡片一键复制问题，或切到「萌趣示范」即时试看回复风格"
-      : "当前为萌趣示范模式：点击上方任意话题卡即刻查看示范回复";
-    if (isLive && state.adultSession) mountAdultSurface();
+      ? "点击卡片直接向成年版 AI 提问，或切到「离线示范」试看回复"
+      : "当前为离线示范模式：点击上方任意话题卡即刻查看示范回复";
+  }
+
+  async function sendNativeChat(which, text) {
+    const isAdult = which === "adult";
+    const msg = String(text || "").trim();
+    if (!msg) return;
+    if (isAdult && !state.adultSession) {
+      openAuthModal();
+      return;
+    }
+    if (isAdult ? state.adultBusy : state.minorBusy) return;
+
+    if (isAdult) state.adultBusy = true;
+    else state.minorBusy = true;
+
+    const logEl = $(isAdult ? "adultChatLog" : "minorChatLog");
+    const inputEl = $(isAdult ? "adultChatInput" : "minorChatInput");
+    const sendBtn = $(isAdult ? "adultSendBtn" : "minorSendBtn");
+    const avatar = isAdult ? "assets/mascot-adult.jpg" : "assets/avatar-chat.jpg";
+    const who = isAdult ? "安心答 · 成年版" : "安心小芽 · 青少版";
+    const history = isAdult ? state.adultHistory : state.minorHistory;
+
+    inputEl.value = "";
+    sendBtn.disabled = true;
+    sendBtn.textContent = "思考中…";
+
+    const uRow = document.createElement("div");
+    uRow.className = "chat-row u";
+    uRow.innerHTML = `<div class="bubble u">${escapeHtml(msg)}</div>`;
+    logEl.appendChild(uRow);
+
+    const aRow = document.createElement("div");
+    aRow.className = "chat-row a";
+    aRow.innerHTML = `
+      <img class="chat-ava" src="${avatar}" alt="" />
+      <div class="bubble a"><span class="who">${who}</span><span class="reply-body">正在检索权威知识库并整理回答…</span></div>
+    `;
+    logEl.appendChild(aRow);
+    logEl.scrollTop = logEl.scrollHeight;
+
+    const bubbleEl = aRow.querySelector(".bubble.a");
+    const bodyEl = aRow.querySelector(".reply-body");
+
+    function attachSources(sources) {
+      if (!Array.isArray(sources) || !sources.length) return;
+      const old = bubbleEl.querySelector(".chat-sources");
+      if (old) old.remove();
+      const wrap = document.createElement("div");
+      wrap.className = "chat-sources";
+      wrap.innerHTML = sources
+        .slice(0, 3)
+        .map((s) => `<span class="src-pill">参考：${escapeHtml(s)}</span>`)
+        .join("");
+      bubbleEl.appendChild(wrap);
+    }
+
+    try {
+      const headers = { "Content-Type": "application/json" };
+      if (isAdult && state.adultSession?.token) {
+        headers.Authorization = `Bearer ${state.adultSession.token}`;
+      }
+
+      const res = await fetch("/api/chat", {
+        method: "POST",
+        headers,
+        body: JSON.stringify({
+          mode: which,
+          message: msg,
+          history: history.slice(-6),
+          stream: true,
+        }),
+      });
+
+      const ct = res.headers.get("content-type") || "";
+      if (!res.ok) {
+        const errData = await res.json().catch(() => ({}));
+        if (res.status === 401 && isAdult) {
+          logoutAdult();
+          showToast("成年版登录态已过期，请重新验证邮箱");
+          return;
+        }
+        bodyEl.innerHTML = formatReplyHtml(
+          errData.error || "当前接口暂不可用（如在纯静态页面打开），你可以切到右上角「离线示范」体验精选问答。"
+        );
+        return;
+      }
+
+      if (ct.includes("text/event-stream") && res.body) {
+        const reader = res.body.getReader();
+        const decoder = new TextDecoder();
+        let sseBuf = "";
+        let fullText = "";
+        let currentEvent = "";
+
+        while (true) {
+          const { value, done } = await reader.read();
+          if (done) break;
+          sseBuf += decoder.decode(value, { stream: true });
+          const lines = sseBuf.split(/\r?\n/);
+          sseBuf = lines.pop() || "";
+
+          for (const line of lines) {
+            if (line.startsWith("event:")) {
+              currentEvent = line.slice(6).trim();
+            } else if (line.startsWith("data:")) {
+              const raw = line.slice(5).trim();
+              if (!raw) continue;
+              try {
+                const payload = JSON.parse(raw);
+                if (currentEvent === "meta" && payload.sources) {
+                  attachSources(payload.sources);
+                } else if (currentEvent === "delta" && payload.text) {
+                  fullText += payload.text;
+                  bodyEl.innerHTML = formatReplyHtml(fullText);
+                  logEl.scrollTop = logEl.scrollHeight;
+                } else if (currentEvent === "error" && payload.error) {
+                  bodyEl.innerHTML = formatReplyHtml(fullText || payload.error);
+                }
+              } catch (_) {}
+            }
+          }
+        }
+        if (fullText.trim()) {
+          history.push({ role: "user", content: msg }, { role: "assistant", content: fullText.trim() });
+        }
+      } else {
+        const data = await res.json();
+        const reply = data.reply || data.error || "暂未获取到回复，请重试。";
+        bodyEl.innerHTML = formatReplyHtml(reply);
+        if (data.sources) attachSources(data.sources);
+        if (data.ok && data.reply) {
+          history.push({ role: "user", content: msg }, { role: "assistant", content: data.reply });
+        }
+      }
+      logEl.scrollTop = logEl.scrollHeight;
+    } catch (_) {
+      bodyEl.innerHTML = formatReplyHtml(
+        "暂时无法连接到问答服务，请稍后重试或切到右上角「离线示范」体验。"
+      );
+    } finally {
+      if (isAdult) state.adultBusy = false;
+      else state.minorBusy = false;
+      sendBtn.disabled = false;
+      sendBtn.textContent = "发送";
+    }
   }
 
   function appendDemoMessage(logEl, question, answer, whoLabel, avatarSrc) {
@@ -3040,11 +3243,11 @@
         renderQuizContent();
       });
 
-      body.querySelector("#btnAskFromLesson").addEventListener("click", async () => {
+      body.querySelector("#btnAskFromLesson").addEventListener("click", () => {
         closeAllOverlays();
-        const copied = await copyText(card.followUp);
+        setMinorQaMode("live");
         $("minorWorkspace").scrollIntoView({ behavior: "smooth", block: "start" });
-        showToast(copied ? "已复制延伸提问，直接粘贴发送给安心小芽即可" : "已跳转到青少版问答窗");
+        sendNativeChat("minor", card.followUp);
       });
     }
 
@@ -3063,12 +3266,11 @@
       btn.type = "button";
       btn.className = "chip-btn";
       btn.innerHTML = `<svg class="ico" aria-hidden="true"><use href="#ti-sparkles"></use></svg><span>${escapeHtml(item.q)}</span>`;
-      btn.addEventListener("click", async () => {
+      btn.addEventListener("click", () => {
         if (state.minorQaMode === "demo") {
-          appendDemoMessage($("minorDemoLog"), item.q, item.a, "安心小芽 · 萌趣示范", "assets/avatar-chat.jpg");
+          appendDemoMessage($("minorDemoLog"), item.q, item.a, "安心小芽 · 离线示范", "assets/avatar-chat.jpg");
         } else {
-          const ok = await copyText(item.q);
-          showToast(ok ? "已复制提问，粘贴到下方对话框发送即可（或切「萌趣示范」直接看答复）" : "可切到「萌趣示范」直接查看回复");
+          sendNativeChat("minor", item.q);
         }
       });
       box.appendChild(btn);
@@ -3090,13 +3292,12 @@
         <h3>${escapeHtml(item.title)}</h3>
         <p>${escapeHtml(item.desc)}</p>
       `;
-      btn.addEventListener("click", async () => {
+      btn.addEventListener("click", () => {
+        $("adultWorkspace").scrollIntoView({ behavior: "smooth", block: "nearest" });
         if (state.adultQaMode === "demo") {
-          appendDemoMessage($("adultDemoLog"), item.prompt, item.demoAnswer, "暖茶小猫 · 成年版示范", "assets/mascot-adult.jpg");
-          $("adultWorkspace").scrollIntoView({ behavior: "smooth", block: "nearest" });
+          appendDemoMessage($("adultDemoLog"), item.prompt, item.demoAnswer, "暖茶小猫 · 离线示范", "assets/mascot-adult.jpg");
         } else {
-          const ok = await copyText(item.prompt);
-          showToast(ok ? "已复制提问，粘贴到下方对话框即可（或切「萌趣示范」即刻预览）" : "可切至「萌趣示范」直接预览回复");
+          sendNativeChat("adult", item.prompt);
         }
       });
       grid.appendChild(btn);
@@ -3158,10 +3359,19 @@
 
     $("minorLiveBtn").addEventListener("click", () => setMinorQaMode("live"));
     $("minorDemoBtn").addEventListener("click", () => setMinorQaMode("demo"));
-    $("btnQuickMinorDemo").addEventListener("click", () => setMinorQaMode("demo"));
     $("adultLiveBtn").addEventListener("click", () => setAdultQaMode("live"));
     $("adultDemoBtn").addEventListener("click", () => setAdultQaMode("demo"));
-    $("btnQuickAdultDemo").addEventListener("click", () => setAdultQaMode("demo"));
+    $("btnClearMinorChat").addEventListener("click", () => resetChatPane("minor"));
+    $("btnClearAdultChat").addEventListener("click", () => resetChatPane("adult"));
+
+    $("minorChatForm").addEventListener("submit", (e) => {
+      e.preventDefault();
+      sendNativeChat("minor", $("minorChatInput").value);
+    });
+    $("adultChatForm").addEventListener("submit", (e) => {
+      e.preventDefault();
+      sendNativeChat("adult", $("adultChatInput").value);
+    });
 
     $("btnResetProgress").addEventListener("click", () => {
       try { localStorage.removeItem(LS_LEARN); } catch (_) {}
@@ -3219,12 +3429,13 @@
 
   function boot() {
     state.otpChallenge = loadPendingOtp();
+    resetChatPane("minor");
     renderMinorStarters();
     renderAdultUpliftCards();
     renderProgress();
     renderCourseCards();
     updateAdultAuthUi();
-    setMinorQaMode(CONFIG.USE_LIVE_DIFY ? "live" : "demo");
+    setMinorQaMode("live");
     bindEvents();
     restoreAdultSessionIfValid();
   }

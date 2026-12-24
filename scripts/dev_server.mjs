@@ -7,6 +7,7 @@ import { fileURLToPath } from "node:url";
 import { POST as sendCodePost } from "../api/auth/send-code.js";
 import { POST as verifyCodePost } from "../api/auth/verify-code.js";
 import { GET as sessionGet } from "../api/auth/session.js";
+import { POST as chatPost } from "../api/chat.js";
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const ROOT = path.resolve(__dirname, "..");
@@ -48,6 +49,7 @@ const API_ROUTES = new Map([
   ["POST /api/auth/send-code", sendCodePost],
   ["POST /api/auth/verify-code", verifyCodePost],
   ["GET /api/auth/session", sessionGet],
+  ["POST /api/chat", chatPost],
 ]);
 
 async function readBody(req) {

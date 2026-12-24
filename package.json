@@ -9,7 +9,9 @@
   },
   "scripts": {
     "dev": "node scripts/dev_server.mjs",
-    "test:auth": "node --test tests/test_auth_api.mjs"
+    "test": "node --test tests/test_auth_api.mjs tests/test_chat_api.mjs",
+    "test:auth": "node --test tests/test_auth_api.mjs",
+    "test:chat": "node --test tests/test_chat_api.mjs"
   },
   "dependencies": {
     "nodemailer": "^6.9.16"
